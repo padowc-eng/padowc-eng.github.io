@@ -3,82 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>home.html | William Pado</title>
-  <meta name="description" content="William Pado engineering portfolio." />
-
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <meta name="description" content="William Pado — Mechanical Engineering Portfolio" />
+  <title>William Pado | Engineering Portfolio</title>
+  <link rel="stylesheet" href="assets/css/portfolio.css" />
 </head>
-
 <body>
-  <div class="app">
 
-    <aside class="sidebar">
-      <div class="folder-label">WILLIAM-PADO-PORTFOLIO</div>
-
-      <ul class="file-tree">
-        <li><a class="active" href="index.html">home.html</a></li>
-
-        <li>
-          <a href="projects/index.html">technical-engineering-projects/</a>
-          <ul class="file-tree sub">
-            <li><a href="projects/atlas-exoskeleton/index.html">atlas-exoskeleton.html</a></li>
-            <li><a href="projects/whiteboard-drawing-robot/index.html">whiteboard-drawing-robot.html</a></li>
-            <li><a href="projects/cad-design/index.html">cad-design.html</a></li>
-          </ul>
-        </li>
-
-        <li>
-          <a href="experience/index.html">professional-experience/</a>
-          <ul class="file-tree sub">
-            <li><a href="experience/reliability-engineer/index.html">reliability-engineer.html</a></li>
-          </ul>
-        </li>
-
-        <li><a href="education/index.html">education/</a></li>
-      </ul>
-
-      <div class="sidebar-note">
-        Projects, professional experience, and education/coursework.
+  <!-- Main navigation: these links scroll to sections on this same page. -->
+  <header class="site-header">
+    <nav class="navigation" aria-label="Main navigation">
+      <a class="site-name" href="#home">William Pado</a>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#experience">Professional Experience</a>
+        <a href="#projects">Graduate Projects</a>
       </div>
-    </aside>
+    </nav>
+  </header>
 
-    <main class="editor">
-      <div class="content">
-        <div class="profile-header">
-          <img class="profile-photo" src="assets/images/william-pado-profile.jpg" alt="William Pado" />
+  <main class="page">
 
-          <div class="profile-title-block">
-            <h1 class="page-title">William Pado</h1>
-            <p class="profile-role">Mechanical Engineer</p>
+    <!-- HOME -->
+    <section id="home" class="main-section home">
+      <div class="profile">
+        <img class="profile-photo" src="assets/images/william-pado-profile.jpg" alt="William Pado" width="520" height="520" />
+        <div>
+          <h1>William Pado</h1>
+          <p class="role">Mechanical Engineer</p>
+        </div>
+      </div>
+
+      <p class="intro">
+        Mechanical engineer with project and work experience in reliability engineering,
+        mechanical design, CAD, manufacturing support, and technical analysis. I am currently
+        working towards an M.S. in Mechanical Engineering to further develop my skills in
+        modeling, mathematical analysis, and design.
+      </p>
+
+      <div class="resume-details">
+        <div>
+          <h2 class="minor-heading">Education</h2>
+          <div class="degree">
+            <strong>M.S. Mechanical Engineering</strong>
+            <span>Colorado School of Mines</span>
+            <span class="date">Aug 2026 – May 2027 (expected)</span>
+          </div>
+          <div class="degree">
+            <strong>B.S. Mechanical Engineering</strong>
+            <span>Colorado State University</span>
+            <span class="date">Aug 2022 – Dec 2025</span>
           </div>
         </div>
 
-        <section class="section no-top-margin" id="bio">
-          <h2>About</h2>
-          <p>
-            Mechanical engineer with project and work experience in reliability engineering,
-            mechanical design, CAD, manufacturing support, and technical analysis. I am currently working towards a M.S. in Mechanical Engineering to further develop my skills in modeling, mathematical analysis, and design. 
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>Education</h2>
-          <p>B.S. Mechanical Engineering — Colorado State University · Aug 2022 – Dec 2025</p>
-          <p>M.S. Mechanical Engineering — Colorado School of Mines · Aug 2026 – May 2027 expected</p>
-        </section>
-
-        <section class="section">
-          <h2>Experience</h2>
-          <p>Reliability Engineer — Golden Aluminum</p>
-        </section>
-
-        <section class="section">
-          <h2>Certifications</h2>
-          <p>FE Mechanical · Lean Six Sigma Green Belt · SolidWorks CSWA</p>
-        </section>
+        <div>
+          <h2 class="minor-heading">Certifications</h2>
+          <ul class="certifications">
+            <li>FE Mechanical</li>
+            <li>Lean Six Sigma Green Belt</li>
+            <li>SolidWorks CSWA</li>
+          </ul>
+        </div>
       </div>
-    </main>
-  </div>
+    </section>
+
+    <!-- PROFESSIONAL EXPERIENCE -->
+    <section id="experience" class="main-section">
+      <h2>Professional Experience</h2>
+      <h3>Reliability Engineer</h3>
+      <p class="organization">Golden Aluminum</p>
+
+      <div class="experience-work">
+        <h4>Lean Six Sigma Green Belt Project</h4>
+        <p>Developed a mill monitoring dashboard as part of my Green Belt project.</p>
+        <figure class="dashboard">
+          <a href="assets/images/mill-display.png" target="_blank" rel="noopener">
+            <img src="assets/images/mill-display.png" alt="Mill monitoring dashboard" width="1905" height="1024" loading="lazy" />
+          </a>
+          <figcaption>Mill monitoring dashboard</figcaption>
+        </figure>
+
+        <h4>Mechanical Design</h4>
+        <!-- Links to the previously supplied drawings (PDFs). -->
+        <ul class="drawing-list">
+          <li><a href="assets/docs/tank-sensor-drawing.pdf">Water Tank Sensor Mounting</a><span>Mounting for a water-cooling tank level sensor.</span></li>
+          <li><a href="assets/docs/distance-sensor-mounting.pdf">Distance Sensor Mounting</a><span>Sensor mount for caster graphing.</span></li>
+          <li><a href="assets/docs/selee-bowl-heater.pdf">Selee Bowl Heater</a><span>Fixture for heating a bowl that aluminum flows through.</span></li>
+          <li><a href="assets/docs/encoder-shaft-drawing.pdf">Motor Encoder Shaft</a><span>Bolt for a motor encoder shaft.</span></li>
+          <li><a href="assets/docs/launder-table.pdf">Launder Table</a><span>Steel table for safe temporary storage of a removable section of the aluminum path.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GRADUATE PROJECTS: add each project's text, photos and files in its article. -->
+    <section id="projects" class="main-section">
+      <h2>Graduate Projects</h2>
+
+      <!-- Project shortcuts: click a title to jump to that project. -->
+      <nav class="project-index" aria-label="Project shortcuts">
+        <a href="#atlas">Atlas Exoskeleton</a>
+        <a href="#whiteboard">Whiteboard Drawing Robot</a>
+        <a href="#hummingbird">Hummingbird</a>
+        <a href="#fem-fdm">MATLAB FEM / FDM</a>
+        <a href="#wildfire">Wildfire Simulation</a>
+      </nav>
+
+      <article class="project" id="atlas">
+        <h3>Atlas Exoskeleton</h3>
+        <p>Passive knee-assist exoskeleton.</p>
+        <div class="image-pair">
+          <figure>
+            <a href="assets/images/atlas-solidworks-assembly.png" target="_blank" rel="noopener">
+              <img src="assets/images/atlas-solidworks-assembly.png" alt="Atlas exoskeleton SolidWorks assembly" width="857" height="857" loading="lazy" />
+            </a>
+            <figcaption>SolidWorks assembly</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/images/atlas-worn-lake.jpg" target="_blank" rel="noopener">
+              <img src="assets/images/atlas-worn-lake.jpg" alt="Atlas exoskeleton worn outdoors" width="1400" height="787" loading="lazy" />
+            </a>
+            <figcaption>Exoskeleton prototype</figcaption>
+          </figure>
+        </div>
+        <p class="document-link"><a href="assets/docs/atlas-exoskeleton-final-design-report.pdf">Final Design Report (PDF)</a></p>
+      </article>
+
+      <article class="project" id="whiteboard">
+        <h3>Whiteboard Drawing Robot</h3>
+        <!-- Add supplied project materials here. -->
+      </article>
+
+      <article class="project" id="hummingbird">
+        <h3>Hummingbird Numerical Model</h3>
+        <!-- Add supplied project materials here. -->
+      </article>
+
+      <article class="project" id="fem-fdm">
+        <h3>MATLAB Finite Element and Finite Difference Methods</h3>
+        <!-- Add supplied project materials here. -->
+      </article>
+
+      <article class="project" id="wildfire">
+        <h3>Finite Difference Wildfire Simulation</h3>
+        <!-- Add supplied project materials here. -->
+      </article>
+    </section>
+
+    <footer class="site-footer">
+      <a href="#home">Back to top ↑</a>
+    </footer>
+
+  </main>
 </body>
 </html>

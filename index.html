@@ -94,19 +94,103 @@
       </div>
     </section>
 
-    <!-- GRADUATE PROJECTS: add each project's text, photos and files in its article. -->
+    <!-- Five graduate projects. Each is an anchor on the same page. -->
     <section id="projects" class="main-section">
       <h2>Graduate Projects</h2>
-
-      <!-- Project shortcuts: click a title to jump to that project. -->
       <nav class="project-index" aria-label="Project shortcuts">
-        <a href="#atlas">Atlas Exoskeleton</a>
-        <a href="#whiteboard">Whiteboard Drawing Robot</a>
+        <a href="#wildfire">Wildfire</a>
         <a href="#hummingbird">Hummingbird</a>
-        <a href="#fem-fdm">MATLAB FEM / FDM</a>
-        <a href="#wildfire">Wildfire Simulation</a>
+        <a href="#fem-fdm">FEM / FDM</a>
+        <a href="#whiteboard">Drawing Robot</a>
+        <a href="#robot-programming">Robot Programming</a>
       </nav>
 
+      <article class="project" id="wildfire">
+        <h3>Wildfire Project</h3>
+        <p class="project-description">A MATLAB simulation of wildfire propagation using a two-dimensional finite difference energy balance. The model accounts for combustion, heat transfer between nodes, convection, radiation, fuel consumption, and moisture evaporation.</p>
+        <figure class="project-media">
+          <video controls playsinline muted loop preload="metadata" poster="assets/media/wildfire-poster.jpg" aria-label="Wildfire propagation animation">
+            <source src="assets/media/wildfire.mp4" type="video/mp4"/>
+            <a href="assets/media/wildfire.mp4">Open wildfire animation</a>
+          </video>
+          <figcaption>Time-compressed simulation reproduced from Wildfire.m, with evaporation enabled and no obstacles.</figcaption>
+        </figure>
+        <a class="source-link" href="assets/source/wildfire.html">View MATLAB source</a>
+      </article>
+
+      <article class="project" id="hummingbird">
+        <h3>Hummingbird Project</h3>
+        <p class="project-description">A numerical model of hummingbird flight that determines wingbeat parameters for a specified translational and yaw acceleration. Aerodynamic forces and moments are integrated over the flapping wings to simulate the resulting body motion.</p>
+        <figure class="project-media">
+          <video controls playsinline muted loop preload="metadata" poster="assets/media/hummingbird-poster.jpg" aria-label="Hummingbird combined motion simulation">
+            <source src="assets/media/hummingbird.mp4" type="video/mp4"/>
+            <a href="assets/media/hummingbird.mp4">Open hummingbird animation</a>
+          </video>
+          <figcaption>Combined translation and rotation, reproduced from HummingBirdCode.m in slow motion.</figcaption>
+        </figure>
+        <figure class="project-media">
+          <a href="assets/media/hummingbird-phase-space.png" target="_blank" rel="noopener"><img src="assets/media/hummingbird-phase-space.png" alt="Phase-space plots for upward motion, left motion, rotation and combined motion" loading="lazy"/></a>
+          <figcaption>Phase-space trajectories calculated from all four enabled motion cases.</figcaption>
+        </figure>
+        <details class="additional-media">
+          <summary>Original wing-angle plots</summary>
+          <figure class="project-media">
+            <a href="assets/media/Combined_Angles.png" target="_blank" rel="noopener"><img src="assets/media/Combined_Angles.png" alt="Original combined motion wing-angle plots" loading="lazy"/></a>
+            <figcaption>Combined motion — supplied plot.</figcaption>
+          </figure>
+          <figure class="project-media">
+            <a href="assets/media/Forward_Angles.png" target="_blank" rel="noopener"><img src="assets/media/Forward_Angles.png" alt="Original forward motion shoulder-angle plots" loading="lazy"/></a>
+            <figcaption>Forward motion — supplied plot from an earlier run.</figcaption>
+          </figure>
+        </details>
+        <a class="source-link" href="assets/source/hummingbird.html">View MATLAB source</a>
+      </article>
+
+      <article class="project" id="fem-fdm">
+        <h3>FEM / FDM Project</h3>
+        <p class="project-description">Numerical solutions to one- and two-dimensional diffusion problems using the finite element and finite difference methods. The project compares Crank–Nicolson and explicit time-stepping schemes against the analytical solution and evaluates error convergence with grid refinement.</p>
+        <figure class="project-media">
+          <video id="diffusion-animation" controls playsinline muted loop preload="metadata" poster="assets/media/diffusion-poster.jpg" aria-label="Original two-dimensional diffusion animation">
+            <source src="assets/media/diffusion.mp4" type="video/mp4"/>
+            <a href="assets/media/diffusion.mp4">Open diffusion animation</a>
+          </video>
+          <figcaption>Original MATLAB animation of the two-dimensional diffusion solution (slowed playback).</figcaption>
+        </figure>
+        <figure class="project-media">
+          <a href="assets/media/diffusion-convergence.png" target="_blank" rel="noopener"><img src="assets/media/diffusion-convergence.png" alt="Log-log error convergence for the three one-dimensional methods and two-dimensional FEM" loading="lazy"/></a>
+          <figcaption>L₂ error under refinement, reproduced from the supplied FEM and FDM formulations.</figcaption>
+        </figure>
+        <a class="source-link" href="assets/source/fem-fdm.html">View MATLAB source</a>
+      </article>
+
+      <article class="project" id="whiteboard">
+        <h3>Drawing Robot Project</h3>
+        <p class="project-description">A whiteboard drawing robot using a two-link, closed-loop mechanism. The Python software converts images into drawing paths, calculates joint and motor positions, and plans motion for Raspberry Pi control.</p>
+        <figure class="project-media">
+          <a href="assets/media/drawing-robot-kinematics.png" target="_blank" rel="noopener"><img src="assets/media/drawing-robot-kinematics.png" alt="Drawing robot board and closed-loop mechanism calculated at its configured home pose" loading="lazy"/></a>
+          <figcaption>Home-pose linkage geometry calculated from the earlier supplied Python project.</figcaption>
+        </figure>
+        <a class="source-link" href="assets/source/drawing-robot.html">View Python source</a>
+      </article>
+
+      <article class="project" id="robot-programming">
+        <h3>Robot Programming Project</h3>
+        <p class="project-description">A collection of MATLAB routines for robotic manipulation, including rigid-body transformations, forward and inverse kinematics, Jacobians, trajectory interpolation, and recursive Newton–Euler inverse dynamics.</p>
+        <figure class="project-media">
+          <a href="assets/media/robot-path-comparison.png" target="_blank" rel="noopener"><img src="assets/media/robot-path-comparison.png" alt="End-effector trajectory comparison in joint space, angle-axis, quaternion and twist representations" loading="lazy"/></a>
+          <figcaption>Cartesian paths computed from the prescribed poses and interpolation methods in RoboMechHW6.m.</figcaption>
+        </figure>
+        <figure class="project-media">
+          <a href="assets/media/robot-joint-trajectories.png" target="_blank" rel="noopener"><img src="assets/media/robot-joint-trajectories.png" alt="Six joint coordinates over time for four interpolation methods" loading="lazy"/></a>
+          <figcaption>Corresponding joint-coordinate trajectories, reproduced from the same script.</figcaption>
+        </figure>
+        <a class="source-link" href="assets/source/robot-programming.html">View MATLAB source</a>
+      </article>
+    </section>
+
+    <!-- Atlas is an undergraduate senior-design project, separate from the graduate work. -->
+    <section class="main-section" aria-label="Undergraduate project">
+      <h2>Undergraduate Project</h2>
       <article class="project" id="atlas">
         <h3>Atlas Exoskeleton</h3>
         <p>Passive knee-assist exoskeleton.</p>
@@ -127,25 +211,6 @@
         <p class="document-link"><a href="assets/docs/atlas-exoskeleton-final-design-report.pdf">Final Design Report (PDF)</a></p>
       </article>
 
-      <article class="project" id="whiteboard">
-        <h3>Whiteboard Drawing Robot</h3>
-        <!-- Add supplied project materials here. -->
-      </article>
-
-      <article class="project" id="hummingbird">
-        <h3>Hummingbird Numerical Model</h3>
-        <!-- Add supplied project materials here. -->
-      </article>
-
-      <article class="project" id="fem-fdm">
-        <h3>MATLAB Finite Element and Finite Difference Methods</h3>
-        <!-- Add supplied project materials here. -->
-      </article>
-
-      <article class="project" id="wildfire">
-        <h3>Finite Difference Wildfire Simulation</h3>
-        <!-- Add supplied project materials here. -->
-      </article>
     </section>
 
     <footer class="site-footer">
@@ -153,5 +218,13 @@
     </footer>
 
   </main>
+  <script>
+    const diffusion = document.getElementById('diffusion-animation');
+    if (diffusion) {
+      const slowDiffusion = () => { diffusion.defaultPlaybackRate = 0.30; diffusion.playbackRate = 0.30; };
+      diffusion.addEventListener('loadedmetadata', slowDiffusion);
+      if (diffusion.readyState >= 1) slowDiffusion();
+    }
+  </script>
 </body>
 </html>

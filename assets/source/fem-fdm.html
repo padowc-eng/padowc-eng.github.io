@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>FEM / FDM — MATLAB source | William Pado</title>
+  <link rel="stylesheet" href="../css/portfolio.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navigation" aria-label="Source navigation">
+      <a class="site-name" href="../../index.html">William Pado</a>
+      <div class="nav-links"><a href="../../index.html#fem-fdm">Back to project</a></div>
+    </nav>
+  </header>
+  <main class="page code-page">
+    <section class="main-section">
+      <h1>FEM / FDM — MATLAB source</h1>
+      <p class="source-note">15 source files · open a filename to view and download it.</p>
+      
+      <div class="source-list">
+        <details class="source-file" id="file-0"><summary>diffusion_particle.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="diffusion_particle.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Main Script Part 1 A
+%diffusion_particle.m
+% M
+clear
+clc
+close all
+%Constants:
+case_ = 2;
+Nx = 101; %Number of spacial x Nodes
+Nt = 51; % Number of temporal nodes
+Ny = 101;
+D = .1;
+c = 2; %1 for now, need ben napiers last cwid digit Bens is 1 so 2
+dx = 1/(Nx-1);
+dt = .5/(Nt-1);
+dy = 1/(Ny-1);
+
+BCx = [0 0]; %Boundary Conditions
+
+%[u_CN, x, t] = CN_FEM(BC, dx, dt, D, c); % Does CN from BC&#x27;s, x step size, t step size
+[u, x, y, t] = CN_FEM(BCx, dx, dy, dt, D, c);
+
+%% Graph 3 cases 
+figure(1)
+view(30, 20)
+
+subplot(1,3,1)
+view(30, 20)
+
+zlim([min(u(:)) max(u(:))]);
+surf(x, y, u(:, :, 1)&#x27;)
+xlabel(&#x27;x&#x27;)
+ylabel(&#x27;y&#x27;)
+zlabel(&#x27;u(x,y)&#x27;)
+hold on
+title(&#x27;2D Diffusion at t = 0 &#x27;)
+subplot(1,3,2)
+view(30, 20)
+
+
+surf(x, y, u(:, :, 2)&#x27;)
+zlim([min(u(:)) max(u(:))]);
+
+xlabel(&#x27;x&#x27;)
+ylabel(&#x27;y&#x27;)
+zlabel(&#x27;u(x,y)&#x27;)
+hold on
+title([&#x27;2D Diffusion at t = &#x27;, num2str(t(2), &#x27;%.2f&#x27;)])
+subplot(1,3,3)
+view(30, 20)
+
+
+surf(x, y, u(:, :, 11)&#x27;)
+zlim([min(u(:)) max(u(:))]);
+
+xlabel(&#x27;x&#x27;)
+ylabel(&#x27;y&#x27;)
+zlabel(&#x27;u(x,y)&#x27;)
+hold on
+title([&#x27;2D Diffusion at t = &#x27;, num2str(t(11), &#x27;%.2f&#x27;)])
+hold off
+
+figure(2)
+hold on
+
+% %% Animation Writing (ii)
+% v = VideoWriter (&#x27;animation.mp4&#x27;, &#x27;MPEG-4&#x27;);
+% v.FrameRate = 12;
+% open(v);
+% for i = 1:length(t)
+% clf(2)
+% surf(x, y, u(:, :, i)&#x27;)
+% view(45, 45)
+% xlabel(&#x27;x&#x27;)
+% ylabel(&#x27;y&#x27;)
+% zlabel(&#x27;u(x,y)&#x27;)
+% hold on
+% axis([])
+% zlim([min(u(:)) max(u(:))]);
+% title([&#x27;2D Diffusion at t = &#x27;, num2str(t(i), &#x27;%.2f&#x27;)])
+% drawnow;
+% writeVideo(v, getframe(gcf));
+% 
+% end
+% close(v);
+
+%% Error and error convergence
+p = 0:4;
+CR = zeros(5,1);
+e = zeros(5,1);
+hi = zeros(5,1);
+N = zeros(5,1);
+M = zeros(5,1);
+
+for j = 0:4
+    h = 2.^(-j)/10;
+    hi(j+1) = h;
+    dx = h; dy = h; dt = h;
+    [u, x, y, t] = CN_FEM(BCx, dx, dy, dt, D, c);
+    [el, u_ex] = error_L2(u, x, y, t, D, c, case_, j);
+    e(j+1) = el;
+    N(j+1) = length(x)-1;
+    M(j+1) = length(t)-1;
+end
+
+%% Convergence Rate
+for j = 0:3
+    CR(j+1) = log(e(j+1)/e(j+2))/log(2);
+end
+figure(3)
+plot(1:4, CR(1:4), &#x27;-o&#x27;, &#x27;LineWidth&#x27;, 1.5)
+xlabel(&#x27;Refinement level j&#x27;)
+ylabel(&#x27;Convergence Rate (CR_{L2})&#x27;)
+title(&#x27;2D FEM L_2 Error Convergence Rate&#x27;)
+grid on
+
+%% Loglog Plot
+figure(4)
+loglog(hi, e, &#x27;-o&#x27;, &#x27;LineWidth&#x27;, 1.5, &#x27;Color&#x27;, &#x27;red&#x27;)
+hold on
+loglog(hi, hi.^2, &#x27;:&#x27;, &#x27;LineWidth&#x27;, 2)
+xlabel(&#x27;h&#x27;)
+ylabel(&#x27;L_2 Error&#x27;)
+title(&#x27;2D FEM Error Convergence&#x27;)
+legend(&#x27;L_2 Error&#x27;, &#x27;h^2&#x27;)
+grid on
+
+%% Make array2table
+h = hi(:);
+k = h;
+CRtable = [NaN; CR(1:4)]; % Starts at j=1
+
+ErrorTable = array2table([(0:4)&#x27;, h, k, e, CRtable],...
+        &#x27;VariableNames&#x27;, {&#x27;j&#x27;,&#x27;h&#x27;,&#x27;k&#x27;,&#x27;L2Error&#x27;,&#x27;CR&#x27;})</code></pre></details><details class="source-file" id="file-1"><summary>diffusion_1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="diffusion_1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Main Script Part 1 A
+%diffusion_1D.m
+% (i)  The CN-FEM solution vs exact solution at t = 0, .1, and .5 on same plot
+% (ii) The L2 norm error
+clear
+clc
+close all
+%Constants:
+case_ =1;
+Nx = 101; %Number of spacial Nodes
+Nt = 101; % Number of temporal nodes
+D = .1;
+c = 2; %ben napiers last cwid digit Bens is 1 so 2
+dx = 1/(Nx-1);
+dt = 1/(Nt-1);
+dy =[];
+j =1;    % j case
+BC = [0 0]; %Boundary Conditions
+
+
+[u, x, y, t] = CN_FEM(BC, dx, dy, dt, D, c); % Does CN from BC&#x27;s, x step size, t step size
+
+[e, u_ex] = u_exact(u, x, y, t, D, c, case_, j);
+
+e
+
+
+%% Plotting
+[~, i1] = min(abs(t - 0)); % Minimum t&#x27;s for plotting
+[~, i2] = min(abs(t - 0.1));
+[~, i3] = min(abs(t - 0.5));
+ti = [i1, i2, i3];
+
+figure
+
+subplot(1,3,1)
+plot(x, u(:,ti(1)), x, u_ex(:,ti(1)), &#x27;--&#x27;)
+hold on
+xlabel(&#x27;x&#x27;)
+ylabel(&#x27;u(x,t)&#x27;)
+title(&#x27;Crank-Nicolson FEM (t = 0)&#x27;)
+legend(&#x27;FEM&#x27;, &#x27;Exact&#x27;)
+
+
+subplot(1,3,2)
+plot(x, u(:,ti(2)), x, u_ex(:,ti(2)), &#x27;--&#x27;)
+xlabel(&#x27;x&#x27;)
+ylabel(&#x27;u(x,t)&#x27;)
+ylim([-1 1])
+title(&#x27;Crank-Nicolson FEM (t = 0.1)&#x27;)
+legend(&#x27;FEM&#x27;, &#x27;Exact&#x27;)
+
+subplot(1,3,3)
+plot(x, u(:,ti(3)), x, u_ex(:,ti(3)), &#x27;--&#x27;)
+xlabel(&#x27;x&#x27;)
+ylabel(&#x27;u(x,t)&#x27;)
+ylim([-1 1])
+legend(&#x27;FEM&#x27;, &#x27;Exact&#x27;)
+
+title(&#x27;Crank-Nicolson FEM (t = 0.5)&#x27;)
+
+figure(2)
+surf(x, t, u&#x27;)
+xlabel(&#x27;x&#x27;)
+ylabel(&#x27;t&#x27;)
+zlabel(&#x27;u(x,t)&#x27;)
+title(&#x27;1D Diffusion - Crank-Nicolson FEM&#x27;)
+legend(&#x27;FEM&#x27;, &#x27;Exact&#x27;)
+</code></pre></details><details class="source-file" id="file-2"><summary>FDM_1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="FDM_1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>2%FDM_1D, compares all 1D methods for varying refinement.
+clear; close all; clc;
+%Constants
+D = .1;
+c = 2;
+BC = [0 0];
+L = 1; T = .5;
+bruh = [1 2 3 1 2];
+e1l = zeros(6,1);
+e2l = zeros(6,1);
+e3l = zeros(6,1);
+
+for  j = 0:4 % Iterates over different step sizes through j
+
+%CN_CDM
+    h = 2.^(-j) / 10; % CN h for refinement j
+    hi(j+1) = h; % Stores log scaling h values for log plot
+
+    k = [h , 2.5*h^2;];  % FOr CN -Problems, 1st is CN, 2nd is explicit
+    r = D*k(1)/h^2; % Sets r for normal CN_FDM
+    N = round(L/h);
+    M = round(T/k(1));
+    x = linspace(0, L, N+1)&#x27;;
+    t = linspace(0, T, M+1);
+    u = zeros(N+1, M+1); % Reset u and BC&#x27;s
+    u(:,1) = sin(c*pi*x);
+    u([1 N+1], :) = 0;
+    case_ =1;
+    %Calculates solution
+    ucnfdm = CN_FDM(u, r, N, M); 
+    [e1, u_ex1] = u_exact(ucnfdm, x, [], t, D, c, case_, j); % Error and u_exact
+    e1l(j+1) = e1; % Stores Errors For Convergence Rate
+
+    %Plots
+    figure(1)
+    subplot(2,3,j+1)
+    surf(x, t, ucnfdm&#x27;)
+    shading flat
+    xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
+    sgtitle({&#x27;Crank-Nicolson FDM&#x27;, &#x27;Refinement Levels j = 0 to 4&#x27;})
+    title(sprintf(&#x27;j = %d (h = %.4f)&#x27;, j, h))
+    subtitle(sprintf(&#x27;L_2 Error = %.3e&#x27;, e1))
+
+%CN_FEM
+    dx = h; dy = []; dt = h;
+    [ucnfem, x2, y, t2] = CN_FEM(BC, dx, dy, dt, D, c); % Does CN from BC&#x27;s, x step size, t step size
+    [e2, u_ex2] = u_exact(ucnfem, x2, [], t2, D, c, case_, j);
+    e2l(j+1) = e2;
+    figure(2)
+    subplot(2,3,j+1)
+
+    surf(x2, t2, ucnfem&#x27;)
+    shading flat
+    xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
+    sgtitle({&#x27;Crank-Nicolson FEM&#x27;, &#x27;Refinement Levels j = 0 to 4&#x27;})
+    title(sprintf(&#x27;j = %d (h = %.4f)&#x27;, j, h))
+    subtitle(sprintf(&#x27;L_2 Error = %.3e&#x27;, e2))
+
+ %EXP_FDM
+    r =  .25; % For Explicit, don&#x27;t need h size, implied through N and M
+    M = round(T/k(2)); % Recompute M since different k
+    t = linspace(0, T, M+1); % Recompute t
+    % Reinitialize
+    u = zeros(N+1, M+1); % rows = space &amp;&amp; columns = time
+    u(:,1) = sin(c*pi*x);
+    u([1 N+1], :) = 0;
+    uexpfdm = Exp_FDM(u, r, N, M); % Need old u(BCs) and 
+    [e3, u_ex3] = u_exact(uexpfdm, x, [], t, D, c, case_, j); % Error and u_exact
+    e3l(j+1) = e3;
+    %Plot
+    figure(3)
+    subplot(2,3,j+1)
+    surf(x, t, uexpfdm&#x27;)
+    shading flat
+    xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
+    sgtitle({&#x27;Explicit 2nd Order FDM&#x27;, &#x27;Refinement Levels j = 0 to 4&#x27;})
+    title(sprintf(&#x27;j = %d (h = %.4f)&#x27;, j, h))
+    subtitle(sprintf(&#x27;L_2 Error = %.3e&#x27;, e3))
+
+end
+
+%% Plotting the convergence rate
+CR = zeros(5,3); % Convergence rate initialize CR(1) is CR at j = 1 
+lscale = zeros(5,3);
+titles = {&#x27;Crank-Nicolson FDM&#x27;, &#x27;Crank-Nicolson FEM&#x27;, &#x27;Explicit 2nd Order FDM&#x27;};
+figure(4)
+sgtitle(&#x27;L_2 Error Convergence Rate&#x27;)
+for i = 1:3
+    for j = 0:3
+        if i ==1
+        CR(j + 1, i) = (log((e1l(j+1)) / e1l(j + 2)))  / log(2) ;
+        err = e1l(1:5);
+        
+        elseif i ==2
+            CR(j + 1, i) = (log(e2l(j+1) / e2l(j + 2))) / log(2);
+            err = e2l(1:5);
+
+        else
+            CR(j + 1, i) = (log(e3l(j+1) / e3l(j + 2))) / log(2); % 3 cases
+            err = e3l(1:5);
+
+        end
+    end
+    j = 0:4;
+figure(4)
+subplot(1,3,i)
+plot(1:4, CR(1:4,i), &#x27;-o&#x27;, &#x27;LineWidth&#x27;, 1.5)
+
+xlabel(&#x27;Refinement level j&#x27;)
+ylabel(&#x27;Convergence Rate (CR_{L2})&#x27;)
+title(titles{i})
+grid on
+
+figure(5)
+subplot(1,3,i)
+
+loglog(hi, err, &#x27;-o&#x27;, &#x27;LineWidth&#x27;, 1.5, &#x27;Color&#x27;, &#x27;red&#x27;) %
+hold on
+loglog(hi, hi.^2, &#x27;:&#x27;, &#x27;LineWidth&#x27;, 2) %)
+title(titles{i})
+grid on
+legend(&#x27;hi&#x27;, &#x27;h^2&#x27;)
+end
+
+%% Make array2table
+% Have error table for every step size of space, time, L2 error, and
+% convergence rate
+h = hi(:) ;
+kCN = h;
+kEXP  = 2.5 * h.^2;
+CR =  [NaN(1,3);  CR(1:4,:)]; % Starts at j=1
+
+ErrorTable =  array2table([(0:4)&#x27;, h, kCN, kEXP, e1l(1:5), e2l(1:5), e3l(1:5), CR], ...
+    &#x27;VariableNames&#x27;, {&#x27;j&#x27;,&#x27;h&#x27;,&#x27;kCN&#x27;,&#x27;kEXP&#x27;, &#x27;ErrorCNFDM&#x27;,&#x27;ErrorCNFEM&#x27;,&#x27;ErrorEXP&#x27;,&#x27;CR_CNFDM&#x27;,&#x27;CR_CNFEM&#x27;,&#x27;CR_EXP&#x27;})
+
+
+
+
+%% What if r &gt; .5, compare CN FDM and Explicit FDM
+
+L = 1;  T = 0.5;  D = 0.1;  c = 2;
+h = 1/50;  k = .0025; % Change k
+
+r = D*k/h^2;
+if r &gt; 0.5
+    warning(&#x27;r = %.3f &gt; 1/2: explicit scheme is unstable&#x27;, r)
+end
+N = round(L/h);
+M = round(T/k);
+x = linspace(0, L, N+1)&#x27;;
+t = linspace(0, T, M+1);
+
+% Solution array with initial and boundary conditions
+u = zeros(N+1, M+1); % rows = space &amp;&amp; columns = time
+u(:,1) = sin(c*pi*x);
+u([1 N+1], :) = 0;
+
+u_exp = Exp_FDM(u, r, N, M);
+u_CN  = CN_FDM(u, r, N, M);
+
+figure
+surf(x, t, u_CN&#x27;)
+xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
+title(&#x27;Crank-Nicolson - r = &#x27;, r)
+figure
+surf(x, t, u_exp&#x27;)
+xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
+title(&#x27;Explicit Method - r = &#x27;, r)</code></pre></details><details class="source-file" id="file-3"><summary>CN_FEM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CN_FEM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [u, x, y, t] = CN_FEM(BCx, dx, dy, dt, D, c)
+
+%Setup and Constants
+
+T = .5; % Time upper bound
+X = 1; % X upper bound
+Y = 1; % Y upper bound
+
+
+x = Grid(dx, X); %Space Counter
+t = Grid(dt, T); %Time Counter
+u = zeros(length(x), length(t));
+
+
+
+if isempty(dy)%Checks if 1-D or 2-D and uses proper A and B
+[A, B] = AB1D(dx); % Makes A and B from dx (h)
+u = zeros(length(x), length(t));
+y = [];
+
+else
+
+[A, B] = ABgeneral(dx, dy);
+y = Grid(dy, Y); %Time Counter y
+u = zeros(length(x), length(y), length(t));
+
+end
+
+CMp = B - (dt/2) * D * A;
+CM = B + (dt/2) * D * A;
+
+
+if isempty(dy) %1D case
+    u(:, 1) = sin(c * pi * x); % Initial Condition
+    u(1, :) = BCx(1);   u(end, :) = BCx(2); %Boundary Conditions
+
+    % Enforce Boundary conditions in CM and CMP
+    CM(1, :) = 0; CM(1, 1) = 1;
+    CM(end, :) = 0; CM(end, end) = 1;
+
+    CMp(1, :) = 0; CMp(1, 1) = 1;
+    CMp(end, :) = 0; CMp(end, end) = 1;
+
+    for timestep = 1:length(t) - 1
+        rhs = CMp * u(:, timestep);
+        u(:, timestep + 1) = CM \ rhs; % solves u
+    end
+
+
+else % 2D case
+
+    u(:, :, 1) = sin(c * pi * x(:))* cos(pi*y(:)&#x27;); % Initial Condition
+    u(1, :, :) = BCx(1);   u(end, :, :) = BCx(2); %Boundary Conditions, don&#x27;t need y
+    m = true(size(u(:,:,1)));  % Make logic matrix of size of cross section
+    m([1 end],:) = false; % Sets boundaries to known
+    f = find(m); % This identifies unknowns coords in system by using CM(f,f), used for updating at steps in loop
+
+    for timestep = 1:length(t) - 1
+        rhs = CMp * reshape(u(:,:, timestep), [], 1); % Organizes u to an N x 1 system
+     % CM(f, f) organizes by unknowns, and rhs(f) is rhs of unknown,
+        % backslashes and reshaped to a vecotr of length - BCs. Needed for
+        % the reshaped vector system.
+        u(2:end-1, :, timestep + 1) = reshape(CM(f, f) \ rhs(f), length(x) - 2, []); %CM(f,f) is unknown inner grid, 
+    end
+end
+
+
+end</code></pre></details><details class="source-file" id="file-4"><summary>CN_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CN_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = CN_FDM(u, r, N, M)
+% Crank-Nicolson FDM:
+% -r/2 u(i-1,j+1) + (1+r) u(i,j+1) - r/2 u(i+1,j+1) = r/2 u(i-1,j) + (1-r) u(i,j) + r/2 u(i+1,j)
+% Moves forward in time
+
+e = ones(N-1, 1);
+CM_P = spdiags([-r/2*e, (1 + r)*e, -r/2*e], -1:1, N-1, N-1);
+CM = spdiags([ r/2*e, (1 - r)*e,  r/2*e], -1:1, N-1, N-1);
+i = 2:N;
+for j = 1:M
+    rhs = CM*u(i,j);
+    rhs(1)   = rhs(1)   + r/2*(u(1,j)   + u(1,j+1));
+    rhs(end) = rhs(end) + r/2*(u(N+1,j) + u(N+1,j+1));
+    u(i,j+1) = CM_P \ rhs;
+end
+end</code></pre></details><details class="source-file" id="file-5"><summary>Exp_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Exp_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = Exp_FDM(u, r, N, M)
+% Explicit FDM: forward difference in time, central difference in space
+% u : (N+1) x (M+1) array
+% r : D*k/h^2
+% N : number of spatial intervals,  M : number of time steps
+i = 2:N;
+for j = 1:M
+    u(i,j+1) = r*u(i+1,j) + (1 - 2*r)*u(i,j) + r*u(i-1,j);
+end
+end</code></pre></details><details class="source-file" id="file-6"><summary>AB1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="AB1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Finds 
+
+function [A, B] = AB1D(h) %Makes A and B Matrix from step size h
+
+% get A and B from philistm
+N = round(1/h) + 1; % Number of nodes
+e = ones(N,1);
+
+% Initialize sparse tridiagonal matrices for the 1D finite-element system
+
+A = (1/h) * spdiags([-e 2*e -e], -1:1, N, N);
+B = (h/6) * spdiags([e 4*e e], -1:1, N, N);
+
+B(1,1) = 2*h/6; B(N,N) = 2*h/6; % B matrix
+A(1,1) = (1/h); A(N,N) = 1/h; % A matrix
+
+
+end</code></pre></details><details class="source-file" id="file-7"><summary>ABgeneral.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="ABgeneral.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [A, B] = ABgeneral(dx, dy)
+
+[Ax, Bx] = AB1D(dx);
+[Ay, By] = AB1D(dy);
+
+A = kron(By, Ax) + kron(Ay, Bx); % Kronecker Product
+B = kron(By, Bx);
+
+end</code></pre></details><details class="source-file" id="file-8"><summary>ClassExampleFiniteDIff.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="ClassExampleFiniteDIff.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Advanced engineering analysis classs example
+%Good project reference
+%Essentially Part 2 of project.
+clc
+clear
+close all
+L =1; T = .2; % Space and time upper bounds
+h = .07; k = 1/2000; r = k/h^2; %space and time step, and r
+if r&gt;.5
+    warning(&#x27;r condition is violated&#x27;)
+end
+c=2;
+
+N = round(L/h); M = round(T/k); %Number of spatial and time elements
+x = linspace(0, L, N+1); t = linspace(0, T, M+1); % Array of Point
+u = zeros(N+1,M+1); %Empty u matrix
+u(:,1) = sin(c*pi*x); %Triangular hat initial condition
+
+%%
+close all; clc; 
+ u_exp = explicitEuler(u,r,N,M); %Called Function for Explicit Euler
+ surf(x,t,u&#x27;)
+%%
+close all; clc; 
+u_CN = CrankNicolson(u,r,N,M);
+surf(x,t,u_CN&#x27;)
+
+%</code></pre></details><details class="source-file" id="file-9"><summary>CrankNicolson.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CrankNicolson.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = CrankNicolson(u,r,N,M)
+
+
+CM_P = spdiags([-r 2*(1+r) -r], -1:1, N-1,N-1);
+CM = spdiags([r 2*(1-r) r], -1:1, N-1,N-1);
+
+i = 2:N;
+for j = 1:M
+    rhs = CM * u(i,j);
+    u(i,j+1) = CM_P\rhs;
+end
+end</code></pre></details><details class="source-file" id="file-10"><summary>error_L2.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="error_L2.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [e, u_exact]= error_L2(u, x, y, t, D, c, case_, j)
+
+dx = x(2) - x(1);
+
+dt = t(2) - t(1);
+
+if case_ == 1 || case_ ==3  % 1D FEm or 1D FDM, no j
+    [X, T] = ndgrid(x, t); % 2D grid
+
+    u_exact = sin(c*pi*X) .* exp(-D*c^2*pi^2*T);
+
+    e = sqrt(dx * dt * sum((u_exact - u).^2, &#x27;all&#x27;));
+        
+elseif case_ ==2   % 2D FEM
+    h = (2^(-j)) / 10;
+    [X, Y, T] = ndgrid(x, y, t); % 3d grid
+    u_exact = sin(c*pi*X) .* cos(pi*Y) .* exp(-D*(c^2 + 1)*pi^2*T);
+    e = sqrt(h^3 * sum((u_exact - u).^2, &#x27;all&#x27;));
+
+end
+end
+</code></pre></details><details class="source-file" id="file-11"><summary>explicitEuler.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="explicitEuler.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = explicitEuler(u,r,N,M)
+i = 2:N;
+for j = 1:M
+    u(i,j+1) = r*u(i+1,j) + (1-2*r)*u(i,j) + r*u(i-1,j);
+end
+
+end</code></pre></details><details class="source-file" id="file-12"><summary>Grid.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Grid.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>
+%Input step size (h) and upper limit T
+function [i] = Grid(h,T) 
+
+%t = 0:k:T; 
+i = 0:h:T;
+end
+
+% Make a meshgrid figure
+
+
+% %%
+% clear
+% clc
+% syms x xi xi1 h
+% % Define symbolic basis functions for the spatial discretization
+% intphisquared = simplify(int(( xi1 - x) * (xi1 - x) / (h^2), x, 0, 1))
+% intphinext = simplify(int(( xi1 - x) * (x - xi) / (h^2), x, 0, 1))
+% phi1 = (x - xi) / (xi1 - xi);
+% B = full(spdiags([intphinext, intphisquared, intphinext], 5, 5))
+
+% x = Grid(.1,1);
+% y = Grid(.1,1);
+% [X, Y] =  meshgrid(x, y);
+% plot(X, Y, &#x27;color&#x27;, &#x27;black&#x27;);
+% title(&#x27;2D Meshgrid&#x27;)
+% grid on
+% pcolor off
+% xlabel(&#x27;x&#x27;);
+% ylabel(&#x27;y&#x27;);
+% axis equal tight;</code></pre></details><details class="source-file" id="file-13"><summary>Testing_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Testing_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>clc; clear; close all
+
+L = 1;  T = 0.5;  D = 0.1;  c = 2;
+h = 1/50;  k = 0.0001; % Change k
+
+r = D*k/h^2;
+if r &gt; 0.5
+    warning(&#x27;r = %.3f &gt; 1/2: explicit scheme is unstable&#x27;, r)
+end
+N = round(L/h);
+M = round(T/k);
+x = linspace(0, L, N+1)&#x27;;
+t = linspace(0, T, M+1);
+
+% Solution array with initial and boundary conditions
+u = zeros(N+1, M+1); % rows = space &amp;&amp; columns = time
+u(:,1) = sin(c*pi*x);
+u([1 N+1], :) = 0;
+
+u_exp = Exp_FDM(u, r, N, M);
+u_CN  = CN_FDM(u, r, N, M);
+
+surf(x, t, u_CN&#x27;)
+shading flat
+xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
+
+figure
+surf(x, t, u_exp&#x27;)
+shading flat
+xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
+</code></pre></details><details class="source-file" id="file-14"><summary>u_exact.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="u_exact.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [e, u_ex]= u_exact(u, x, y, t, D, c, case_, j)
+
+dx = x(2) - x(1);
+
+dt = t(2) - t(1);
+
+if case_ == 1 || case_ ==3  % 1D FEm or 1D FDM, no j
+    [X, T] = ndgrid(x, t); % 2D grid
+
+    u_ex = sin(c*pi*X) .* exp(-D*c^2*pi^2*T);
+
+    e = sqrt(dx * dt * sum((u_ex - u).^2, &#x27;all&#x27;));
+        
+elseif case_ ==2   % 2D FEM
+    h = (2^(-j)) / 10;
+    [X, Y, T] = ndgrid(x, y, t); % 3d grid
+    u_ex = sin(c*pi*X) .* cos(pi*Y) .* exp(-D*(c^2 + 1)*pi^2*T);
+    e = sqrt(h^3 * sum((u_ex - u).^2, &#x27;all&#x27;));
+
+end
+end
+</code></pre></details>
+      </div>
+    </section>
+  </main>
+  <script>
+  // The original source is embedded as plain text so this page works locally and on GitHub Pages.
+  document.querySelectorAll('.source-download').forEach(button => {
+    button.addEventListener('click', () => {
+      const code = button.closest('details').querySelector('code').textContent;
+      const url = URL.createObjectURL(new Blob([code], {type:'text/plain;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = button.dataset.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+  });
+  document.querySelectorAll('.source-copy').forEach(button => {
+    button.addEventListener('click', async () => {
+      const details = button.closest('details');
+      const code = details.querySelector('code');
+      const status = details.querySelector('.copy-status');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = 'Copied';
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Code selected. Use Ctrl+C.';
+      }
+    });
+  });
+  </script>
+</body>
+</html>

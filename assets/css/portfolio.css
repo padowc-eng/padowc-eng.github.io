@@ -207,3 +207,47 @@ figcaption {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Graduate project presentations and independently readable source files. */
+.project-description { max-width: 88ch; margin: 10px 0 16px; }
+.project-media { max-width: 900px; margin: 18px 0 22px; }
+.project-media video, .project-media img {
+  width: 100%;
+  max-height: 600px;
+  object-fit: contain;
+  display: block;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background-color: #0d1117;
+}
+.project-media video { height: auto; }
+.project-media a { display: block; }
+.source-link { display: inline-block; font-weight: 600; margin: 0 0 4px; }
+.additional-media { margin: 12px 0 19px; max-width: 900px; }
+.additional-media summary { cursor: pointer; color: var(--link); font-size: .93rem; }
+.additional-media[open] summary { margin-bottom: 15px; }
+.code-page { max-width: 1200px; }
+.code-page h1 { font-size: clamp(1.6rem,4vw,2.35rem); margin-bottom: 14px; }
+.source-note { font-size: .95rem; max-width: 90ch; color: var(--text); margin-bottom: 20px; }
+.source-list { border-top: 1px solid var(--line); }
+.source-file { border-bottom: 1px solid var(--line); }
+.source-file summary { font: 15px/1.5 Consolas, "Cascadia Code", monospace; padding: 14px 10px; color: var(--link); cursor: pointer; overflow-wrap: anywhere; }
+.source-file summary:hover { background-color: var(--header); }
+.source-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; }
+.source-tools button { background: var(--header); color: var(--link); border: 1px solid var(--line); padding: 6px 10px; font: inherit; font-size: .83rem; cursor: pointer; border-radius: 4px; }
+.source-tools button:hover { border-color: var(--link); }
+.source-tools button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.copy-status { color: var(--muted); font-size: .85rem; }
+.source-file pre {
+  padding: 16px;
+  background: #0d1117;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  max-height: 70vh;
+  overflow: auto;
+  margin: 0 0 14px;
+  tab-size: 4;
+  font: 13px/1.6 Consolas, "Cascadia Code", "Courier New", monospace;
+}
+@media(max-width:700px){ .project-media { margin: 14px 0 20px; } .project-media img, .project-media video { max-height: none; } }

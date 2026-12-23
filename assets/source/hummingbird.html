@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Hummingbird — MATLAB source | William Pado</title>
+  <link rel="stylesheet" href="../css/portfolio.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navigation" aria-label="Source navigation">
+      <a class="site-name" href="../../index.html">William Pado</a>
+      <div class="nav-links"><a href="../../index.html#hummingbird">Back to project</a></div>
+    </nav>
+  </header>
+  <main class="page code-page">
+    <section class="main-section">
+      <h1>Hummingbird — MATLAB source</h1>
+      <p class="source-note">1 source file · open a filename to view and download it.</p>
+      
+      <div class="source-list">
+        <details class="source-file" open id="file-0"><summary>HummingBirdCode.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="HummingBirdCode.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Hummingbird Model
+%William Pado
+%Advanced Dynamics
+clear
+clc
+close all
+%% Desired Motion
+%Inputs are [x y z yaw], x forward, y left, z up
+cases = {
+    %&#x27;Hover&#x27;,       [0 0 0 0];
+    &#x27;Up&#x27;,           [0 0 1 0];
+    %&#x27;Down&#x27;,        [0 0 -1 0];
+    &#x27;Left&#x27;,         [0 1 0 0];
+    %&#x27;Right&#x27;,       [0 -1 0 0];
+    %&#x27;Forward&#x27;,     [1 0 0 0];
+    %&#x27;Backward&#x27;,    [-1 0 0 0];
+    &#x27;RotateLeft&#x27;,   [0 0 0 1];
+    %&#x27;RotateRight&#x27;, [0 0 0 -1];
+    &#x27;Combined&#x27;,     [1 0 1 1];
+};
+aMag = 1;%Magnitude of linear acceleration
+alphaMag = 20;%Magnitude of angular acceleration
+nPeriods = 18;%Number of flap periods
+animate = true;
+saveFig = true;
+framesPerPeriod = 30;
+pauseTime = .02;
+
+%% Constants
+p.rho = 1.225; p.g = 9.81; p.m = 4.52e-3;
+A = 16e-3; B = 10e-3; C = 9e-3;%Ellipsoid
+p.Iz = p.m/5*(A^2+B^2);
+p.R = 60e-3; p.c0 = 24e-3;%Triangular wing dimensions
+p.b = 9e-3; p.shoulderZ = 1.5e-3;
+p.CT = 1.6;%Normal force coefficent
+p.f = 60; p.T = 1/p.f;
+p.Nr = 60; p.Nc = 20; p.Nt = 720;%Spacial and time divisions
+p.coarse = [20 8 180];%Grid used for initial solving
+p.maxTilt = 89;
+p.featherAmp = 45;%Constant feathering amplitude
+p.featherPhase = -90;
+p.sweep0 = 80;%Initial guess of sweep amplitude
+p.sweepMin = 10; p.sweepMax = 89;
+p.phaseLimit = 45;
+p.scale = [3;7;5;.1;2];%Scaling of the 5 unknowns
+p.rotScale = 20;
+p.tol = 1e-8; p.h = 1e-4; p.iter = 25;%Numerical solving constants
+x0 = [0;0;0]; v0 = [0;0;0]; psi0 = 0; w0 = 0;
+
+%% Run Cases
+phaseFig = figure(&#x27;Color&#x27;,&#x27;w&#x27;,&#x27;Name&#x27;,&#x27;Phase Space&#x27;,&#x27;Position&#x27;,[100 100 1200 280]);
+for i = 1:size(cases,1)
+    motion = cases{i,1};
+    des = cases{i,2}&#x27;;
+    if norm(des(1:3))&gt;0
+        des(1:3) = des(1:3)/norm(des(1:3));%Unit vector
+    end
+    target = des.*[aMag;aMag;aMag;alphaMag];
+
+    %% Solve for Wing Angles
+    [L,R,r] = inverseWingbeat(target,p);
+    disp(motion)
+    L %Feathering, deviation, sweep for left wing
+    R %Feathering, deviation, sweep for right wing
+    residualError = norm(r,inf)
+
+    %% Force and Moment over 1 Period
+    [F,M,s,t1,qL,qR,VL,VR] = wingbeat(L,R,p);
+    Favg = trapz(t1,F,2)/p.T;
+    aavg = Favg/p.m-[0;0;p.g]
+    alphaavg = trapz(t1,M(3,:))/(p.T*p.Iz)
+
+    %% Integrate over all Periods
+    t = (0:nPeriods*p.Nt)*p.T/p.Nt;
+    ind = mod(0:nPeriods*p.Nt,p.Nt)+1;%Repeats wingbeat
+    Fb = F(:,ind); Mz = M(3,ind);
+    Kz = cumtrapz(t,Mz);%Angular impulse
+    w = w0+Kz/p.Iz;
+    psi = psi0+cumtrapz(t,w);%Angular displacment
+    F = [cos(psi).*Fb(1,:)-sin(psi).*Fb(2,:);sin(psi).*Fb(1,:)+cos(psi).*Fb(2,:);Fb(3,:)];%Rotates force into fixed frame
+    Fnet = F-[0;0;p.m*p.g];
+    J = cumtrapz(t,Fnet,2);%Linear impulse
+    v = v0+J/p.m;
+    x = x0+cumtrapz(t,v,2);%Linear displacment
+
+    Jfinal = J(:,end)
+    Kfinal = Kz(end)
+    xfinal_mm = 1000*(x(:,end)-x0)
+    psifinal_deg = rad2deg(psi(end)-psi0)
+
+    %% Wing Angle Figures
+    fig = figure(&#x27;Color&#x27;,&#x27;w&#x27;,&#x27;Name&#x27;,motion,&#x27;Position&#x27;,[100 100 1200 280]);
+    names = {&#x27;Feathering&#x27;,&#x27;Deviation&#x27;,&#x27;Sweep&#x27;};
+    for j = 1:3
+        subplot(1,3,j)
+        plot(s,qL(j,:),&#x27;b&#x27;,&#x27;LineWidth&#x27;,1.6)
+        hold on
+        plot(s,qR(j,:),&#x27;r--&#x27;,&#x27;LineWidth&#x27;,1.6)
+        xlabel(&#x27;Phase, s&#x27;)
+        ylabel([names{j} &#x27; (deg)&#x27;])
+        grid on
+        xlim([0 1])
+        set(gca,&#x27;FontSize&#x27;,14)
+    end
+    if saveFig
+        exportgraphics(fig,[motion &#x27;_Angles.png&#x27;],&#x27;Resolution&#x27;,300)
+    end
+
+    %% Phase Space
+    figure(phaseFig)
+    subplot(1,size(cases,1),i)
+    if norm(target(1:3))&gt;0
+        [~,j] = max(abs(target(1:3)));
+        coord = {&#x27;x&#x27;,&#x27;y&#x27;,&#x27;z&#x27;};
+        plot(1000*(x(j,:)-x0(j)),v(j,:),&#x27;b&#x27;,&#x27;LineWidth&#x27;,1.5)
+        xlabel([coord{j} &#x27; (mm)&#x27;])
+        ylabel([&#x27;v_&#x27; coord{j} &#x27; (m/s)&#x27;])
+    else
+        plot(rad2deg(psi-psi0),rad2deg(w),&#x27;b&#x27;,&#x27;LineWidth&#x27;,1.5)
+        xlabel(&#x27;Body yaw (deg)&#x27;)
+        ylabel(&#x27;Yaw rate (deg/s)&#x27;)
+    end
+    title(motion)
+    grid on
+    set(gca,&#x27;FontSize&#x27;,12)
+
+    %% Animation
+    if animate
+        animateBird(motion,x,psi,t,ind,VL,VR,A,B,C,p,nPeriods,framesPerPeriod,pauseTime)
+    end
+end
+if saveFig
+    exportgraphics(phaseFig,&#x27;Phase_Space.png&#x27;,&#x27;Resolution&#x27;,300)
+end
+
+%% Functions
+function [L,R,r] = inverseWingbeat(target,p)
+%Newtons method, smaller grid first then actual grid
+u = zeros(5,1);
+p2 = p; p2.Nr = min(p.Nr,p.coarse(1)); p2.Nc = min(p.Nc,p.coarse(2)); p2.Nt = min(p.Nt,p.coarse(3));
+for P = [p2 p]
+    for k = 1:p.iter
+        r = residual(u,target,P);
+        if norm(r,inf)&lt;p.tol
+            break
+        end
+        J = zeros(5);
+        for j = 1:5
+            du = zeros(5,1); du(j) = p.h;
+            %Finite difference jacobian
+            if valid(u+du,P) &amp;&amp; valid(u-du,P)
+                J(:,j) = (residual(u+du,target,P)-residual(u-du,target,P))/(2*p.h);
+            elseif valid(u+du,P)
+                J(:,j) = (residual(u+du,target,P)-r)/p.h;
+            elseif valid(u-du,P)
+                J(:,j) = (r-residual(u-du,target,P))/p.h;
+            else
+                error(&#x27;No valid jacobian step&#x27;)
+            end
+        end
+        if rcond(J)&gt;1e-10
+            step = -J\r;
+        else
+            step = -pinv(J)*r;
+        end
+        step = step/max(1,norm(step,inf)/2);%Limit step size
+        accepted = false;
+        for j = 0:15
+            unew = u+step/2^j;
+            if valid(unew,P) &amp;&amp; norm(residual(unew,target,P))&lt;norm(r)
+                u = unew;
+                accepted = true;
+                break
+            end
+        end
+        if ~accepted
+            break
+        end
+    end
+end
+r = residual(u,target,p);
+if norm(r,inf)&gt;1e-6 || any(~isfinite(r))
+    error(&#x27;Could not find wing motion, reduce desired acceleration&#x27;)
+end
+[L,R] = angles(u,p);
+end
+
+function r = residual(u,target,p)
+[L,R] = angles(u,p);
+[F,M,~,t] = wingbeat(L,R,p);
+a = trapz(t,F,2)/(p.m*p.T)-[0;0;p.g];
+alpha = trapz(t,M(3,:))/(p.Iz*p.T);
+w = cumtrapz(t,M(3,:)/p.Iz);
+psi = trapz(t,w);
+%4 acceleration errors and 1 yaw displacment error
+r = [a-target(1:3);(alpha-target(4))/p.rotScale;(2*psi/p.T^2-alpha)/p.rotScale];
+end
+
+function [L,R] = angles(u,p)
+%Rows are feathering, deviation, sweep
+%Columns are offset, amplitude, phase
+u = u.*p.scale;
+a = u(1); b = u(2); c = p.sweep0+u(3); d = u(4); e = u(5);
+L = [a+d p.featherAmp p.featherPhase+e;b 0 0;0 c 0];
+R = [a-d p.featherAmp p.featherPhase-e;-b 0 0;0 c 0];
+end
+
+function ok = valid(u,p)
+[L,R] = angles(u,p);
+ok = all(isfinite(u)) &amp;&amp; all(abs(L(1:2,1))+abs(L(1:2,2))&lt;=p.maxTilt) &amp;&amp; all(abs(R(1:2,1))+abs(R(1:2,2))&lt;=p.maxTilt) &amp;&amp; L(3,2)&gt;=p.sweepMin &amp;&amp; L(3,2)&lt;=p.sweepMax &amp;&amp; abs(L(1,3)-p.featherPhase)&lt;=p.phaseLimit;
+end
+
+function [F,M,s,t,qL,qR,VL,VR] = wingbeat(L,R,p)
+%Discretize triangular wing
+s = linspace(0,1,p.Nt+1); t = s*p.T;
+dr = p.R/p.Nr; du = 1/p.Nc;
+r = ((1:p.Nr)-.5)*dr; u = ((1:p.Nc)-.5)*du;
+[rr,uu] = ndgrid(r,u);
+c = p.c0*(1-rr/p.R);
+dA = c(:)&#x27;*dr*du;
+pts = [rr(:)&#x27;;(uu(:).*c(:))&#x27;;zeros(1,numel(rr))];
+[FL,ML,qL,VL] = wingLoads(L,1,s,p,pts,dA);
+[FR,MR,qR,VR] = wingLoads(R,-1,s,p,pts,dA);
+F = FL+FR; M = ML+MR;
+end
+
+function [F,M,qDeg,V] = wingLoads(param,side,s,p,pts,dA)
+%Feathering, deviation and sweep and there derivitives
+Q = rotZ(side*pi/2); signs = [side;1;side];
+phase = 2*pi*s+deg2rad(param(:,3));
+qDeg = param(:,1)+param(:,2).*sin(phase);
+q = signs.*deg2rad(qDeg-[90;0;0]);%Offset so wing doesnt flip
+qd = signs.*deg2rad(param(:,2))*2*pi/p.T.*cos(phase);
+pts(2,:) = side*pts(2,:);
+shoulder = [0;side*p.b;p.shoulderZ];
+tri = [0 p.R 0;0 0 side*p.c0;0 0 0];
+F = zeros(3,length(s)); M = F;
+V = zeros(3,3,length(s));
+for k = 1:length(s)
+    Rx = rotX(q(1,k));%Feathering
+    Ry = rotY(q(2,k));%Deviation
+    Rz = rotZ(q(3,k));%Sweep
+    W = Q*Rz*Ry*Rx;
+    w = Q*([0;0;qd(3,k)]+Rz*[0;qd(2,k);0]+Rz*Ry*[qd(1,k);0;0]);
+    r = W*pts;
+    n = W(:,3);%Normal to wing
+    v = cross(repmat(w,1,size(r,2)),r,1);
+    Vn = n&#x27;*v;%Velocity perpendicular to wing
+    dF = -.5*p.rho*p.CT*n*(Vn.*abs(Vn).*dA);
+    F(:,k) = sum(dF,2);%Integrate over wing area
+    M(:,k) = sum(cross(shoulder+r,dF,1),2);
+    V(:,:,k) = shoulder+W*tri;
+    assert(V(3,3,k)&lt;V(3,1,k),&#x27;Wing flipped&#x27;)
+end
+end
+
+function animateBird(motion,x,psi,t,ind,VL,VR,A,B,C,p,nPeriods,framesPerPeriod,pauseTime)
+fig = figure(&#x27;Color&#x27;,&#x27;w&#x27;,&#x27;Name&#x27;,motion);
+hold on
+grid on
+axis equal
+view(38,24)
+xlabel(&#x27;x (m)&#x27;); ylabel(&#x27;y (m)&#x27;); zlabel(&#x27;z (m)&#x27;)
+pad = p.R+p.c0+p.b;
+xlim([min(x(1,:))-pad max(x(1,:))+pad])
+ylim([min(x(2,:))-pad max(x(2,:))+pad])
+zlim([min(x(3,:))-pad max(x(3,:))+pad])
+body = hgtransform;
+[xb,yb,zb] = ellipsoid(0,0,0,A,B,C,30);
+surface(xb,yb,zb,&#x27;Parent&#x27;,body,&#x27;EdgeColor&#x27;,&#x27;none&#x27;,&#x27;FaceColor&#x27;,[.25 .45 .55])
+hL = patch(&#x27;Parent&#x27;,body,&#x27;Vertices&#x27;,zeros(3,3),&#x27;Faces&#x27;,[1 2 3],&#x27;FaceColor&#x27;,&#x27;b&#x27;,&#x27;FaceAlpha&#x27;,.6);
+hR = patch(&#x27;Parent&#x27;,body,&#x27;Vertices&#x27;,zeros(3,3),&#x27;Faces&#x27;,[1 2 3],&#x27;FaceColor&#x27;,&#x27;r&#x27;,&#x27;FaceAlpha&#x27;,.6);
+path = plot3(x(1,1),x(2,1),x(3,1),&#x27;k&#x27;,&#x27;LineWidth&#x27;,1.5);
+frames = unique(round(linspace(1,length(t),nPeriods*framesPerPeriod+1)));
+for k = frames
+    if ~isgraphics(fig)
+        break
+    end
+    set(hL,&#x27;Vertices&#x27;,VL(:,:,ind(k))&#x27;)
+    set(hR,&#x27;Vertices&#x27;,VR(:,:,ind(k))&#x27;)
+    set(body,&#x27;Matrix&#x27;,[rotZ(psi(k)) x(:,k);0 0 0 1])
+    set(path,&#x27;XData&#x27;,x(1,1:k),&#x27;YData&#x27;,x(2,1:k),&#x27;ZData&#x27;,x(3,1:k))
+    title([motion &#x27;, t = &#x27; num2str(t(k),&#x27;%.3f&#x27;) &#x27; s&#x27;])
+    drawnow
+    pause(pauseTime)
+end
+end
+
+function R = rotX(a)
+R = [1 0 0;0 cos(a) -sin(a);0 sin(a) cos(a)];
+end
+function R = rotY(a)
+R = [cos(a) 0 sin(a);0 1 0;-sin(a) 0 cos(a)];
+end
+function R = rotZ(a)
+R = [cos(a) -sin(a) 0;sin(a) cos(a) 0;0 0 1];
+end</code></pre></details>
+      </div>
+    </section>
+  </main>
+  <script>
+  // The original source is embedded as plain text so this page works locally and on GitHub Pages.
+  document.querySelectorAll('.source-download').forEach(button => {
+    button.addEventListener('click', () => {
+      const code = button.closest('details').querySelector('code').textContent;
+      const url = URL.createObjectURL(new Blob([code], {type:'text/plain;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = button.dataset.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+  });
+  document.querySelectorAll('.source-copy').forEach(button => {
+    button.addEventListener('click', async () => {
+      const details = button.closest('details');
+      const code = details.querySelector('code');
+      const status = details.querySelector('.copy-status');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = 'Copied';
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Code selected. Use Ctrl+C.';
+      }
+    });
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Robot Programming — MATLAB source | William Pado</title>
+  <link rel="stylesheet" href="../css/portfolio.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navigation" aria-label="Source navigation">
+      <a class="site-name" href="../../index.html">William Pado</a>
+      <div class="nav-links"><a href="../../index.html#robot-programming">Back to project</a></div>
+    </nav>
+  </header>
+  <main class="page code-page">
+    <section class="main-section">
+      <h1>Robot Programming — MATLAB source</h1>
+      <p class="source-note">30 source files · open a filename to view and download it.</p>
+      <p class="source-note">Selected implementation files. Student numbers are omitted. The course evaluation script and its test cases are not included.</p>
+      <div class="source-list">
+        <details class="source-file" id="file-0"><summary>RoboMechHW6.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="RoboMechHW6.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Problem 1
+%William Pado
+clear
+clc
+close all
+
+%Part a function
+% Coefficients for a cubic going from 0 to 1 in two seconds
+A = cubicCoeff(0,1,0,2);
+
+%Part b function
+% Times and normalized position parameter from the cubic
+t = linspace(0,2,81);
+p = cubicInterp(A,0,t);
+
+%Part c
+T0 = [1 0 0 1;0 0 -1 .25;0 1 0 .25;0 0 0 1];
+Tf = [0 -1 0 .5;1 0 0 -.5;0 0 1 0;0 0 0 1]; % Starting and end end-effector poses
+% Rotation and Twist Representations
+R0 = T0(1:3,1:3);
+Rf = Tf(1:3,1:3);
+w = rot2AngleAxis(R0&#x27;*Rf);
+v = transform2Twist(T0\Tf); 
+u0 = rot2Quat(R0);
+uf = rot2Quat(Rf);
+
+N = length(t);
+J = zeros(6,N,4);
+P = zeros(3,N,4);
+k = [1 2 4:6]; 
+
+for i = 1:N
+    s = p(i);
+
+    % Cartesian position for angle-axis and quaternion methods
+    pos = T0(1:3,4)+s*(Tf(1:3,4)-T0(1:3,4));
+
+    % Quaternion
+    u = (1-s)*u0+s*uf;
+    u = u/norm(u);
+
+    % Three Cartesian transformations: angle-axis, quaternion, twist
+    H = {[R0*angleAxis2Rot(s*w) pos;0 0 0 1],[quat2Rot(u) pos;0 0 0 1], T0*twist2Transform(s*v)};
+
+    for j = 2:4
+        % Current end-effector position and orientation
+        T = H{j-1};
+        pos = T(1:3,4);
+        R = T(1:3,1:3);
+        P(1:3,i,j) = pos;
+
+        c = pos(1)^2+pos(2)^2-1.25;
+        q2 = acos(max(-1,min(1,c)));
+
+        if i&gt;1 &amp;&amp; sin(J(2,i-1,j))&lt;0, q2 = -q2; end
+        q1 = atan2(pos(2),pos(1))-atan2(.5*sin(q2),1+.5*cos(q2));
+
+        % Wrist angles from the rotation matrix
+        q5 = acos(max(-1,min(1,R(3,3))));
+
+        if abs(sin(q5))&lt;1e-7
+            % Accounts for wrist singularity
+            q6 = 0;
+            if i&gt;1, q6 = J(6,i-1,j); end
+            q4 = atan2(R(2,1),R(1,1))-q1-q2-q6;
+        else
+            q4 = atan2(-R(2,3),-R(1,3))-q1-q2;
+            q6 = atan2(-R(3,2),R(3,1));
+        end
+
+        %Joint angles and extension
+        q = [q1;q2;pos(3);q4;q5;q6];
+
+        % Remove artificial 2*pi jumps between frames
+        if i&gt;1
+            q(k) = q(k)+2*pi*round((J(k,i-1,j)-q(k))/(2*pi));
+        end
+        J(1:6,i,j) = q;
+    end
+end
+
+% Interpolate all 6 variables
+J(1:6,1:N,1) = cubicInterp(cubicCoeff(J(1:6,1,2),J(1:6,N,2),0,2),0,t);
+
+% Cartesian path of joint interpolation from the arm&#x27;s link geometry
+th =  J(1, 1:N,1) + J(2, 1:N,1);
+P(1:3,1:N,1) = [cos(J(1,1:N,1))+.5 * cos(th); sin(J(1,1:N,1))+.5 *sin(th); J(3, 1:N,1)];
+
+% Plotting
+names =  {&#x27;Joint Space&#x27;,&#x27;Angle-Axis&#x27;,&#x27;Quaternion&#x27;,&#x27;Twist&#x27;};
+styles = {&#x27;-&#x27;,&#x27;--&#x27;,&#x27;:&#x27;,&#x27;-.&#x27;,&#x27;-o&#x27;,&#x27;--s&#x27;};
+figure(1)
+figure(2)
+for j = 1:4
+    figure(1)
+    subplot(2,2,j)
+    hold on
+    for k = 1:6
+        plot(t,J(k,1:N,j),styles{k},&#x27;MarkerIndices&#x27;,1:10:N)
+    end
+    title(names{j})
+    xlabel(&#x27;Time (s)&#x27;)
+    ylabel(&#x27;Joint angle&#x27;)
+    legend(&#x27;\theta_1&#x27;,&#x27;\theta_2&#x27;,&#x27;d_3&#x27;,&#x27;\theta_4&#x27;,&#x27;\theta_5&#x27;,&#x27;\theta_6&#x27;)
+    grid on
+
+    %Cartesian comparison
+    figure(2)
+    hold on
+    plot3(P(1,1:N,j),P(2,1:N,j),P(3,1:N,j),styles{j},&#x27;LineWidth&#x27;,1.5)
+end
+
+legend(names{:})
+title(&#x27;Cartesian Path Comparison&#x27;)
+xlabel(&#x27;x (m)&#x27;)
+ylabel(&#x27;y (m)&#x27;)
+zlabel(&#x27;z (m)&#x27;)
+axis equal
+view(3)
+grid on
+%% Animation of Movement
+for j = 1:4
+    % One figure for the different method
+    fig = figure;
+    for i = 1:N
+        q = J(1:6,i,j);
+        drawArm(q(1),q(2),q(3),q(4),q(5),q(6),fig,Tf) %Updates the animation
+
+        xlabel(&#x27;x (m)&#x27;)
+        ylabel(&#x27;y (m)&#x27;)
+        zlabel(&#x27;z (m)&#x27;)
+        title(sprintf(&#x27;%s: %.2f s&#x27;,names{j},t(i)))
+        grid on
+        drawnow
+        pause(.02)
+    end
+end</code></pre></details><details class="source-file" id="file-1"><summary>abbInvKine.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="abbInvKine.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% abbInvKine: Calculates the inverse kinematics of an ABB robot
+%
+% [th1,th2,th3,th4,th5,th6,reachable] = abbInvKine(T_des,th_last)
+%
+% Calculates the joint angles of the ABB robot from a given desired
+% transformation matrix, and last position. I used the derived homework 5
+% inverse kinematics in developing the code.
+%
+% th1-th6 = joint angles (rad)
+% reachable = true if a solution exists and false if no solution exists
+%
+% T_des = desired homogeneous transformation matrix.
+% th_last = vector of previous encoder angles (rad)
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% November 2026
+
+function [th1,th2,th3,th4,th5,th6,reachable] = abbInvKine(T_des,th_last)
+
+%Check if there is th_last value
+if nargin &lt; 2
+    th_last = []; 
+end
+if ~isempty(th_last)
+    th_last = th_last(:)&#x27;;
+end
+% ABB constants
+a2 = 0.270; 
+a3 = 0.070;
+d1 = 0.290; 
+d4 = 0.302; 
+d6 = 0.072;
+% ABB Geometry
+R06 = T_des(1:3,1:3);
+P4 = T_des(1:3,4)-d6*R06(:,3);
+L3 = sqrt(a3^2 + d4^2);
+beta = atan2(d4, a3);
+r = sqrt( (P4(1)^2) + (P4(2)^2));
+s = d1-P4(3);
+D = (r^2 + s^2 - a2^2 - a3^2 - d4^2)/(2*a2*L3); % Cos(th3 + beta)
+reachable = abs(D) &lt;= 1+1e-11; 
+
+if ~reachable % Not reachable
+    if isempty(th_last)
+        q = zeros(8,6);
+    else
+        q = th_last;
+    end
+else
+    D = max(-1,min(1,D));
+    q = zeros(8,6);
+    n = 0;
+
+    for i = 1:2
+        t1 = atan2(P4(2),P4(1)); %Joint 1
+        if i == 2
+            t1 = t1+pi; %Case two
+        end
+
+        for j = 1:2
+            t3 = (-1)^(j+1)*acos(D)-beta;
+            t2 = atan2(s,(-1)^(i+1)*r)- atan2(L3*sin(t3+beta),a2+L3*cos(t3+beta));
+            
+            %Rotation to wrist
+             c1 = cos(t1); 
+            s1 = sin(t1);
+            c23 = cos(t2+t3); 
+            s23 = sin(t2+t3);
+            R03 = [c1*c23, s1, -c1*s23; ...
+                   s1*c23, -c1, -s1*s23; ...
+                   -s23, 0 ,-c23];
+            R36 = R03&#x27;*R06;
+
+            for k = 1:2
+
+                t5 = (-1)^ (k+1)* atan2(( sqrt(R36(1,3)^2 + R36(2,3)^2)), R36(3,3)); % Joint 5
+                
+                if abs(sin(t5)) &gt; 1e-6
+                    t4 = atan2( -R36(2,3) /sin(t5),-R36(1,3) /sin(t5)); %Joint 4
+                    t6 = atan2( -R36(3,2) /sin(t5), R36(3,1) /sin(t5));% Joint 6
+                else
+                    if isempty(th_last)
+                        t4 = 0; t6 = 0;
+                    else
+                        t4 = th_last(4); 
+                        t6 = th_last(6);
+                    end
+
+                    if R36(3,3) &gt; 0
+                        phi = atan2(R36(2,1),R36(1,1));
+                        change = phi-t4-t6;
+                        change = atan2(sin(change),cos(change));
+                        t4 = t4+change/2; 
+                        t6 = t6+change/2;
+                    else
+                        phi = atan2(-R36(2,1),-R36(1,1));
+                        change = phi-t4+t6;
+                        change = atan2(sin(change),cos(change));
+                        t4 = t4+change/2; 
+                        t6 = t6-change/2;
+                    end
+                end
+                angles = [t1,t2+pi/2,t3,t4,t5,t6]; %Offset in joint 2
+
+                if ~isempty(th_last)
+                    angles = angles+2*pi*round((th_last-angles)/(2*pi));
+                end
+                n = n+1;
+                q(n,:) = angles;
+            end
+        end
+    end
+
+    % CLosest solution when th_last is given
+    if ~isempty(th_last)
+        [~,i] = min(sum(( q-th_last ) .^2, 2)); %Smallest difference
+        q = q(i,:);
+    end
+end
+%Final thetas
+th1 = q(:,1); 
+th2 = q(:,2); 
+th3 = q(:,3);
+th4 = q(:,4); 
+th5 = q(:,5); 
+th6 = q(:,6);
+
+end</code></pre></details><details class="source-file" id="file-2"><summary>dhFwdKine.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="dhFwdKine.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% dhFwdKine: Calculates the forward kinematics from DH parameters
+%
+% H = dhFwdKine(linkList, paramList)
+%
+%Calculates the complete homogeneous transformation matrix from a given
+%list of link structures, and a list of current positions.
+%
+% H = 4x4 homogeneous transformation matrix
+%
+% linkList = array of link structures
+% paramList = array of current joint positions
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% November 2026
+
+function H = dhFwdKine(linkList, paramList)
+H = eye(4);
+j = 1;
+
+for i = 1:length(linkList) 
+
+    a = linkList(i).a; 
+    d = linkList(i).d;
+    alpha = linkList(i).alpha;
+    theta = linkList(i).theta;
+
+    if linkList(i).isRotary == 1 %Assign current positions to transformation
+        theta =  paramList(j) - linkList(i).offset;
+        j = j + 1;
+
+    elseif linkList(i).isRotary == 0
+        d = paramList(j) - linkList(i).offset;
+        j = j + 1;
+
+    end
+    H = H*dhTransform(a,d,alpha,theta);
+end
+end</code></pre></details><details class="source-file" id="file-3"><summary>dhInvKine.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="dhInvKine.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% dhInvKine: Calculates the inverse kinematics of a robot.
+%
+% [paramList, error] = dhInvKine(linkList, desTransform, paramListGuess)
+%
+% Calculates the necessary joint parameters needed to obtain a desired
+% transformation matrix. It uses the link parameters and an initial guess
+% to calculate the necessary joint parameters with accuracy to a
+% pre-specified error.
+%
+% paramList = calculated joint encoder positions (rad/m)
+% error = residual error between desired transformation and calculated
+% transformation
+%
+% linkList = collection of links
+% desTransform = desired 4x4 homogeneous transformation matrix
+% paramListGuess = initial guess of joint positions
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% November 2026
+
+function [paramList, error] = dhInvKine(linkList, desTransform, paramListGuess)
+
+p = paramListGuess(:);
+Tc = dhFwdKine(linkList, p);
+Tdes = desTransform;
+e = transError(Tc, Tdes);
+iter = 1;
+n = length(linkList);
+
+while (norm(e) &gt; 1e-10) &amp;&amp; (iter &lt; 100)
+    J = velocityJacobian(linkList,p);
+    Jinv = pinv(J);
+    
+    p = p - Jinv*e;
+    Tc = dhFwdKine(linkList, p);
+    iter = iter + 1;
+
+e = transError(Tc, Tdes);
+
+end
+for i = 1:n
+    if linkList(i).isRotary == 1
+        p(i) = atan2(sin(p(i)),cos(p(i)));
+    end
+end
+paramList = p;
+error = norm(e);
+end</code></pre></details><details class="source-file" id="file-4"><summary>newtonEuler.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="newtonEuler.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% newtonEuler: Calculates joint torques and forces using Newton-Euler
+% dynamics.
+%
+% jointTorques = newtonEuler(linkList, paramList, paramListDot, paramListDDot, boundry_conditions)
+%
+% Calculates the joint torque and forces that are required to produce a
+% desired motion. The algorithm uses the recursive Newton-Euler method. It
+% first calculates the angular velocities, angular accelerations, and
+% linear accelerations of each link through forward dynamics. It then uses
+% backward iterations to calculate the forces and moments that are acting
+% on every joint.
+%
+% jointTorques = vector of joint torques
+%
+% linkList = array of links
+% paramList = current joint encoder positions in rad or m
+% paramListDot = current joint velocities in rad/s or m/s
+% paramListDDot =  current joint accelerations in rad/s^2 or m/s^2
+% boundry_conditions = structure containing base angular acceleration, 
+% linear acceleration, and the distal force/torque
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% December 2026
+
+function jointTorques = newtonEuler(linkList, paramList, paramListDot, paramListDDot, boundry_conditions)
+
+N = length(linkList);
+q = paramList;
+qd = paramListDot;
+qdd = paramListDDot;
+
+jointTorques = zeros(length(q),1);
+
+% Initialize lists
+z_list = zeros(3,N+1);
+r_list = zeros(3,N);
+w_list = zeros(3,N+1);
+alpha_list = zeros(3,N+1);
+a_list =   zeros(3,N+1);
+R_list = zeros(3,3,N+1);
+d_list =  zeros(3,N+1);
+joint_list = zeros(1,N);
+T = eye(4);
+% Apply boundary conditions
+w_list(:,1) = boundry_conditions.base_angular_velocity(:);
+alpha_list(:,1) = boundry_conditions.base_angular_acceleration(:);
+a_list(:,1) = boundry_conditions.base_linear_acceleration(:);
+z_list(:,1) = [0;0;1];
+R_list(:,:,1) = eye(3);
+j = 0; % Joint Counter
+
+for i = 1:N % Forward iterations
+
+    L = linkList(i);
+    theta = L.theta;
+    d = L.d;
+   if L.isRotary == 1
+        j = j+1;
+         theta = q(j)-L.offset;
+         joint_list(i) = j;
+    elseif L.isRotary == 0
+        j = j+1;
+        d = q(j)-L.offset;
+         joint_list(i) = j;
+    end
+
+    Ti = dhTransform(L.a,d,L.alpha,theta);
+
+    if L.isRotary == 1
+        w = w_list(:,i) + qd(j)*z_list(:,i);   % Angular velocity
+        alpha = alpha_list(:,i) + qdd(j)*z_list(:,i) + cross(w_list(:,i),w); % Angular accel
+
+    else % Prismatic 
+        w = w_list(:,i);
+        alpha = alpha_list(:, i);
+    end
+     r = Ti(1:3,4); % Distance the joint orgins
+     r = T(1:3,1:3)*r; % Rotate to world frame\
+    a = a_list(:, i) + cross(alpha,r) + cross(w,cross(w, r));
+ 
+    if L.isRotary == 0 %  Prismatic
+        a = a + 2*qd(j)*cross(w_list(:,i), z_list(:,i)) + qdd(j) * z_list(:,i); % Linear
+    end
+
+    T = T*Ti;
+    % Update lists
+    z_list(:,i+1) = T(1:3,3);
+    r_list(:,i) = r;
+    w_list(:,i+1) = w;
+    alpha_list(:,i+1) = alpha;
+    a_list(:,i+1) = a;
+    R_list(:,:,i+1) = T(1:3,1:3);
+    d_list(:,i+1) = T(1:3,4);
+end
+
+% Force boundary conditions
+dn = T(1:3,4);
+Rn = T(1:3,1:3);
+
+f = boundry_conditions.distal_force(:);
+n = boundry_conditions.distal_torque(:);
+
+f = Rn * f;
+n = Rn *  n; % Rotate into world frame
+for i = N:-1:1 % Backwards iterations
+    L = linkList(i);
+    j = joint_list(i);
+    R = R_list(:,:,i+1);
+    rcm = d_list(:,i+1) - d_list(:,i) + R*L.com(:);
+    rdd = a_list(:,i) + cross(alpha_list(:,i+1),rcm) + cross(w_list(:,i+1),cross(w_list(:,i+1),rcm));
+
+    if L.isRotary == 0 % Prismatic
+        rdd = rdd + 2*qd(j) * cross(w_list (:,i), z_list(:,i)) + qdd(j) * z_list(:,i);
+    end
+
+    J = R * L.inertia*R&#x27;; % Rotational inertia
+    n = n + cross(r_list(:,i), f ) + cross(rcm, L.mass * rdd);
+    f = f + L.mass * rdd; %Newt 2nd
+
+    n = n + J*alpha_list(:,i+1) + cross(w_list(:,i+1),J*w_list(:,i+1)); % Euler equation
+
+    if L.isRotary == 1
+        jointTorques(j) = z_list(:,i)&#x27;*n; % Inner product
+    elseif L.isRotary == 0 % Prismatic
+        jointTorques(j) = z_list(:,i)&#x27;*f; % Inner product
+    end
+
+end
+end</code></pre></details><details class="source-file" id="file-5"><summary>velocityJacobian.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="velocityJacobian.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% velocityJacobian: Calculates the velocity Jacobian of a robot
+% configuration.
+%
+% [Jv, JvDot] = velocityJacobian(linkList, paramList, paramRateList)
+%
+% Calculates the velocity Jacobian of a manipulator using the given link
+% parameters and current joint positions. It also calculates the time
+% derivative of the velocity Jacobian.
+%
+% Jv = velocity Jacobian matrix
+% JvDot = time derivative of the velocity Jacobian
+%
+% linkList = array of links created by createLink
+% paramList = current joint encoder positions (rad/m)
+% paramRateList = current joint velocities (rad/s / m/s)
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% November 2026
+%Eval_Script(3,&#x27;velocityJacobian&#x27;)
+
+function [Jv, JvDot] = velocityJacobian(linkList, paramList, paramRateList)
+H = dhFwdKine(linkList, paramList);
+n = length(linkList);
+
+noRates = nargin &lt; 3 || isempty(paramRateList); %No paramRateList provided
+if noRates
+    paramRateList = zeros(n,1);
+end
+
+T = eye(4);
+d_list = zeros(3, n);
+ddot_list = zeros(3, n);
+z_list = zeros(3,n);
+w_list = zeros(3, n+1);
+w_total = [0;0;0];
+v_total = [0;0;0];
+
+for i = 1:n
+    d_list(:,i) = T(1:3,4);
+    z_list(:,i) = T(1:3,3);
+    ddot_list(:,i) = v_total; 
+    
+    theta = linkList(i).theta;
+    d = linkList(i).d;
+    alpha = linkList(i).alpha;
+    a = linkList(i).a;
+
+    if linkList(i).isRotary == 1
+        theta = paramList(i)-linkList(i).offset;
+    elseif linkList(i).isRotary == 0
+        d = paramList(i)-linkList(i).offset;
+    end
+    
+    T_this = T*dhTransform(a,d,alpha,theta); 
+    
+        if linkList(i).isRotary ==1
+            w_total = w_total + paramRateList(i)*z_list(:,i);
+        end
+  
+    w_list(:,i+1) = w_total;
+    v_total = v_total + cross(w_total, T_this(1:3,4)-T(1:3,4));
+
+        if linkList(i).isRotary ==0
+            v_total = v_total+paramRateList(i)*z_list(:,i);
+        end
+
+    T =T_this;
+
+end
+    
+%Jacobian Calculation
+Jv = zeros(6,n);
+JvDot = zeros(6,n);
+d_total=H(1:3, 4);
+
+for i = 1:n
+    if linkList(i).isRotary ==1
+        Jv(:,i) = [cross(z_list(:,i), (d_total-d_list(:,i))); z_list(:,i)];
+    else
+        Jv(:,i) = [z_list(:,i);zeros(3,1)];
+    end
+
+    if linkList(i).isRotary ==1
+        JvDot(:,i) = [cross(cross(w_list(:,i), z_list(:,i)), (d_total-d_list(:,i))) + cross((z_list(:,i)), (v_total-ddot_list(:,i))); cross(w_list(:,i), z_list(:,i))];
+    else
+        JvDot(:,i) = [cross(w_list(:,i), z_list(:,i));zeros(3,1)];
+    end
+
+end
+
+if noRates
+    JvDot = [];
+end
+end
+</code></pre></details><details class="source-file" id="file-6"><summary>Geometry.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Geometry.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% ABB Geometry
+d1 = 0.29;
+a2 = 0.270;
+a3 = 0.070;
+d4 = 0.302;
+d6 = 0.072;
+
+rcom1 = [0;-d1/2;0];
+rcom2 = [-a2/2;0;0];
+rcom3 = [-a3/2;0;0];
+rcom4 = [0;-d4/2;0];
+rcom5 = [0;0;0];
+rcom6 = [0; -d6/2;0];
+
+rad1 = .2/2; h1 = d1;   m1 = 8050*h1*rad1^2*pi;
+rad2 = .15/2; h2 = a2;   m2 = 8050*h2*rad2^2*pi;
+rad3 = .1/2; h3 = a3;  m3 = 8050*h3*rad3^2*pi;
+rad4 = .1/2; h4 = d4;  m4 = 8050*h4*rad4^2*pi;
+rad5 = .05/2; h5 = .125; m5 = 8050*h5*rad5^2*pi;
+rad6 = .05/2; h6 = d6;  m6 = 8050*h6*rad6^2*pi;
+
+J1 = diag(m1*[1/12*(3*rad1^2+h1^2),rad1^2/2,1/12*(3*rad1^2+h1^2)]);
+J2 = diag(m2*[rad2^2/2,1/12*(3*rad2^2+h2^2),1/12*(3*rad2^2+h2^2)]);
+J3 = diag(m3*[rad3^2/2,1/12*(3*rad3^2+h3^2),1/12*(3*rad3^2+h3^2)]);
+J4 = diag(m4*[1/12*(3*rad4^2+h4^2),rad4^2/2,1/12*(3*rad4^2+h4^2)]);
+J5 = diag(m5*[1/12*(3*rad5^2+h5^2),rad5^2/2,1/12*(3*rad5^2+h5^2)]);
+J6 = diag(m6*[1/12*(3*rad6^2+h6^2),rad6^2/2,1/12*(3*rad6^2+h6^2)]);
+
+L1 = createLink(0,d1,-pi/2,[],0,rcom1, m1,J1);
+L2 = createLink(a2,0,0,[],pi/2,rcom2, m2,J2);
+L3 = createLink(a3,0,-pi/2,[],0,rcom3, m3,J3);
+L4 = createLink(0,d4,pi/2,[],0,rcom4, m4,J4);
+L5 = createLink(0,0,-pi/2,[],0,rcom5, m5,J5);
+L6 = createLink(0,d6,0,[],0,rcom6, m6,J6);
+
+linkList = [L1;L2;L3;L4;L5;L6];
+</code></pre></details><details class="source-file" id="file-7"><summary>angleAxis2Rot.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="angleAxis2Rot.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% angleAxis2Rot: Calculates the rotation matrix described by Omega.
+%
+% R = angleAxis2Rot(Omega)
+%
+% Calculates the 3x3 rotation matrix from the angle-axis representation 
+% Omega = theta*k, where theta is the rotation angle and k is the unit 
+% rotation axis. Uses Rodrigues&#x27; rotation formula and the cross product 
+% matrix from cpMap.  Also accounts for cases where the angle is zero.
+%
+% R = resulting 3x3 rotation matrix
+%
+% Omega = 3x1 angle-axis vector (rad)
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function R = angleAxis2Rot(Omega)
+
+theta = norm(Omega);
+K = cpMap(Omega);
+if theta &lt; 1e-8
+    R = eye(3) + K + 0.5*K^2; %Small angle approximation
+
+else
+    R = eye(3) + (sin(theta)/theta)*K + ((1-cos(theta))/theta^2)*K^2;
+end</code></pre></details><details class="source-file" id="file-8"><summary>constAccelInterp.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="constAccelInterp.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% constAccelInterp: Calculates position, velocity, and acceleration.
+%
+% [p,v,a] = constAccelInterp(t,trajectory,transPercent)
+%
+%Calculates the position, velocity, and acceleration at a given time along
+%a trajectory made of linear segments. Between transitions, the velocity is
+%constant and the acceleration is 0.
+%
+% p = position vector
+% v =  velocity vector
+% a = acceleration vector
+% t = time at evaluation
+% trajectory = array where first column is time and the rest are positions
+% transPercent = transition percent from 0 to 0.5
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% November 2026
+
+function [p,v,a] = constAccelInterp(t,trajectory,transPercent)
+
+time = trajectory(:,1);
+pos = trajectory(:,2:end);
+v = zeros(1,size(pos,2));
+a = zeros(1,size(pos,2));
+
+% Check if before or after trajectory
+if t &lt;= time(1)
+    p = pos(1,:);
+    return
+
+elseif t &gt;= time(end)
+    p = pos(end,:);
+    return
+end
+
+V = diff(pos) ./ diff(time);  %constant velocities for each segment
+
+for i = 2:length(time)-1 %Iterates through all times
+    tA = time(i-1);
+    tB = time(i);
+    tC = time(i+1);
+    tau = transPercent * min(tC-tB, tB-tA);
+    t2 = tB - tau;
+    t3 = tB + tau;
+    vAB = V(i-1 ,:);  % Constant velocities
+    vBC = V(i,:);
+
+    if tau &gt; 0 &amp;&amp; t &gt;= t2 &amp;&amp; t &lt;= t3
+        % During acceleration
+        p2 = pos(i,:) - vAB*tau;
+        a = (vBC-vAB) / (2*tau);
+        p = p2+vAB*(t-t2) + 0.5*a*(t-t2)^2;
+        v = vAB + a*(t-t2);
+        return
+    end
+end
+
+% Constant velocity between transitions
+for i = 1:length(time) - 1
+    if t &gt;= time(i) &amp;&amp; t &lt; time(i+1)
+        v = V(i,:);
+        p = pos(i,:) + v*(t-time(i));
+        break
+    end
+end
+
+end
+</code></pre></details><details class="source-file" id="file-9"><summary>cpMap.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="cpMap.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% cpMap: Converts a vector into a cross product matrix equivalent.
+%
+% X = cpMap(w)
+%
+% Calculates the 3x3 skew-symmetric matrix corresponding to the vector w. 
+% The matrix allows a cross product between w and another vector
+% v to be calculated using matrix multiplication, where w x v = X*v.
+%
+% X = resulting 3x3 cross product matrix
+%
+% w = input 3x1 vector
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function X = cpMap(w)
+
+X = [ 0, -w(3), w(2);
+    w(3), 0, -w(1);
+    -w(2), w(1), 0];
+
+end</code></pre></details><details class="source-file" id="file-10"><summary>createLink.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="createLink.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% createLink: Creates a structure containing the properties of a robot link.
+%
+% L = createLink(a, d, alpha, theta, offset, centOfMass, mass, inertia)
+%
+% Creates a structure describing a physical link from DH parameters and
+% physical properties. The function fills out the structure and accounts
+% for cases where the joint is prismatic or rotary. It includes properties
+% including the cneter of mass, the mass in kilograms, and the moment of
+% inertia.
+%
+% L =  structure containing the link properties
+%
+% a = x offset (m)
+% d = z offset (m)
+% alpha = rotation offset about x (rad)
+% theta = rotation offset about z (rad)
+% offset = encoder offset (rad or m)
+% centOfMass = position of center of mass
+% mass = link mass (kg)
+% inertia = 3x3 mass moment of inertia tensor
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% November 2026
+
+function L = createLink(a, d, alpha, theta, offset, centOfMass, mass, inertia)
+
+L.a = a;
+L.d = d;
+L.alpha = alpha;
+L.theta = theta;
+L.offset = offset;
+L.com = centOfMass;
+
+L.mass = mass;
+L.inertia = inertia;
+
+if isempty(theta)
+    L.isRotary = 1;
+
+elseif isempty(d)
+    L.isRotary = 0;
+
+else
+
+    L.isRotary = -1;
+end
+
+end</code></pre></details><details class="source-file" id="file-11"><summary>cubicCoeff.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="cubicCoeff.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% cubicCoeff: Calculates the coefficients for cubic interpolation bewteen
+% two positions and times.
+%
+% A = cubicCoeff(p0, pf, t0, tf)
+%
+% Calculates the four coefficients of a cubic polynomial using the initial
+% and final positions along with zero velovity at the endpoints.
+%
+% A = matrix containing the 4 coefficients
+%
+% p0 = initial position
+% pf = final position
+% t0 = initial time
+% tf = final time
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function A = cubicCoeff(p0,pf,t0,tf)
+
+T = tf-t0;
+d = pf(:)-p0(:);
+A = [p0(:) zeros(size(d)) 3*d/T^2 -2*d/T^3];
+end</code></pre></details><details class="source-file" id="file-12"><summary>cubicInterp.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="cubicInterp.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% cubicInterp: Calculates the position using cubic interpolation.
+%
+% p = cubicInterp(A, t0, t)
+%
+% Calculates the interpolated position at the given times using the
+% coefficients of a cubic polynomial.
+%
+% p = interpolated positions at the specified times
+%
+% A = matrix containing the four cubic coefficients
+% t0 = initial time
+% t = time values to evaluate the polynomial
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function p = cubicInterp(A,t0,t)
+
+s = t(:)&#x27;-t0;
+p = A(:,1)+A(:,2)*s+A(:,3)*s.^2+A(:,4)*s.^3;
+end
+</code></pre></details><details class="source-file" id="file-13"><summary>dhTransform.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="dhTransform.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% dhTransform: Calculates a homogeneous transform from DH parameters.
+%
+% H = dhTransform(a, d, alpha, theta)
+%
+% Calculates the 4x4 transformation matrix from the four DH parameters a, 
+% d, alpha, and theta from the transformation equation. 
+%
+% H = calculated 4x4 homogeneous transformation matrix
+%
+% a = link length
+% d = link offset
+% alpha = link twist angle in radians
+% theta = joint rotation angle in radians
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function H = dhTransform(a, d, alpha, theta)
+
+ct = cos(theta);
+st = sin(theta);
+ca = cos(alpha);
+sa = sin(alpha);
+
+H = [ct -st*ca  st*sa a*ct;
+       st  ct*ca -ct*sa a*st;
+      0     sa     ca    d;
+       0      0      0    1];
+  
+end</code></pre></details><details class="source-file" id="file-14"><summary>dualQuat2PQ.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="dualQuat2PQ.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% dualQuat2PQ: Converts a dual quaternion to position and quaternion.
+%
+% [pos, quat] = dualQuat2PQ(dual_quat)
+%
+% Calculates the position vector and rotation quaternion from a given dual
+% quaternion structure. The rotation quaternion is taken from the rot 
+% component, and the position is calculated from the disp component 
+% using inverse quaternion multiplication.
+%
+% pos =  3x1 position vector
+% quat = 4x1 rotation quaternion [q0;q_vec]
+%
+% dual_quat = dual quaternion containing rot and disp, each 4x1
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function [pos,quat] = dualQuat2PQ(dual_quat) 
+
+
+quat = dual_quat.rot;
+Qd = dual_quat.disp;
+
+Qconj = [quat(1);-quat(2:4)];
+
+P = 2*multiplyQuat(Qd,Qconj);
+pos = P(2:4);
+
+end</code></pre></details><details class="source-file" id="file-15"><summary>multiplyDualQuat.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="multiplyDualQuat.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% multiplyDualQuat: Calculates the product of two dual quaternions.
+%
+% dual_quat = multiplyDualQuat(dual_quat_left, dual_quat_right)
+%
+% Calculates the product of two dual quaternions to combine their 
+% rotations and translations. The resulting displacements and rotation 
+% quaternions are calculated with quaternion multiplication.
+%
+% dual_quat = dual quaternion containing rot and disp, each 4x1
+%
+% dual_quat_left = left dual quaternion structure
+% dual_quat_right = right dual quaternion structure
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function dual_quat = multiplyDualQuat(dual_quat_left, dual_quat_right)
+
+Qrl = dual_quat_left.rot;
+Qdl = dual_quat_left.disp;
+
+Qrr = dual_quat_right.rot;
+Qdr  = dual_quat_right.disp;
+
+dual_quat.rot = multiplyQuat(Qrl,Qrr);
+
+dual_quat.disp =  multiplyQuat(Qrl,Qdr) +  multiplyQuat(Qdl,Qrr);
+
+end</code></pre></details><details class="source-file" id="file-16"><summary>multiplyQuat.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="multiplyQuat.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% multiplyQuat: Calculates the product of two quaternions.
+%
+% Q = multiplyQuat(Q_left, Q_right)
+%
+% Calculates the quaternion product using the scalar and vector components 
+% of two input quaternions. The resulting quaternion represents the 
+% combined rotation of the two quaternions. The order of multiplication is
+% maintained because quaternion multiplication is not commutative. 
+%
+% Q =  Multiplied 4x1 quaternion [q0;q_vec]
+%
+% Q_left = left 4x1 quaternion [q0;q_vec]
+% Q_right = right 4x1 quaternion [q0;q_vec]
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function Q = multiplyQuat(Q_left, Q_right)
+q0l = Q_left(1);
+q1l = Q_left(2);
+q2l = Q_left(3);
+q3l = Q_left(4);
+q0r = Q_right(1);
+q1r = Q_right(2);
+q2r = Q_right(3);
+q3r = Q_right(4);
+
+q0 = q0l*q0r - dot(Q_left(2:4), Q_right(2:4));
+
+q = (q0l * Q_right(2:4))  + (q0r * Q_left(2:4)) + cross(Q_left(2:4), Q_right(2:4));
+Q = [q0;q(1);q(2);q(3)];
+end
+</code></pre></details><details class="source-file" id="file-17"><summary>pq2DualQuat.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="pq2DualQuat.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% pq2DualQuat: Converts position and rotation quaternions to a dual 
+% quaternion.
+%
+% dual_quat = pq2DualQuat(pos, quat)
+%
+% Calculates the dual quaternion representation of a given position and 
+% rotation quaternion. Quaternion multiplication is used to calculate 
+% displacement.
+%
+% dual_quat =  matrix containing displacement and rotation quaternions.
+%
+% pos = input 3x1 position vector
+% quat = input 4x1 unit quaternion [q0;q_vec]
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function dual_quat = pq2DualQuat(pos, quat)
+
+P = [0;pos];
+
+dual_quat.rot = quat;
+dual_quat.disp = 0.5*multiplyQuat(P,quat);%quaternion displacement formula
+
+end</code></pre></details><details class="source-file" id="file-18"><summary>quat2Rot.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="quat2Rot.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% quat2Rot: Calculates the rotation matrix from a quaternion.
+%
+% R = quat2Rot(Q)
+%
+% Calculates the 3x3 rotation matrix corresponding to a given quaternion.
+% The quaternion contains one scalar component and three vector components.
+% The rotation matrix is calculated using the quaternion rotation
+% equations.
+%
+% R = resulting 3x3 rotation matrix
+%
+% Q = input 4x1 quaternion [q0;q_vec]
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function R = quat2Rot(Q)
+q0 = Q(1);
+q1 = Q(2);
+q2 = Q(3);
+q3 = Q(4);
+
+R11 = 1-2*(q2^2 + q3^2);
+R12 = 2*(q1*q2 - q0*q3);
+R13 = 2*(q1*q3 + q0*q2);
+R21 = 2*(q1*q2 + q0*q3);
+R22 = 1-2*(q1^2 + q3^2);
+R23 = 2*(q2*q3 - q0*q1);
+R31 = 2*(q1*q3 - q0*q2);
+R32 = 2*(q2*q3 + q0*q1);
+R33 = 1-2*(q1^2 + q2^2);
+
+R = [R11, R12, R13; R21, R22, R23; R31, R32, R33];
+
+end
+</code></pre></details><details class="source-file" id="file-19"><summary>rot2AngleAxis.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="rot2AngleAxis.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% rot2AngleAxis: Calculates Omega from a given rotation matrix.
+%
+% Omega = rot2AngleAxis(R)
+%
+% Calculates the angle-axis representation Omega from a given 3x3 rotation 
+% matrix. The rotation angle is calculated using the trace of the matrix, 
+% and the rotation axis is found from its components. Special cases are 
+% included for rotations near zero and pi, where the equations degenerate.
+%
+% Omega = resulting 3x1 angle-axis vector, equivalent to theta*k
+%
+% R = input 3x3 rotation matrix
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function [Omega] = rot2AngleAxis(R)
+x =  [R(3,2) - R(2,3);  R(1,3) - R(3,1); R(2,1) - R(1,2)];
+stheta = norm(x)/2;
+ctheta = (trace(R) -1) / 2;
+theta = atan2(stheta, ctheta);
+
+if abs(theta) &lt; 1e-6
+    Omega = 0.5*[R(3,2)-R(2,3); R(1,3)-R(3,1); R(2,1)-R(1,2)];
+
+elseif abs(pi-theta) &lt; 1e-4
+    Q = rot2Quat(R);
+    k = Q(2:4)/norm(Q(2:4));
+    Omega = theta*k;
+else
+    Omega = (theta/(2*sin(theta))) * [R(3,2) - R(2,3); R(1,3) - R(3,1); R(2,1) - R(1,2)];
+
+end</code></pre></details><details class="source-file" id="file-20"><summary>rot2Quat.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="rot2Quat.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% rot2Quat: Calculates the quaternion from a rotation matrix.
+%
+% Q = rot2Quat(R)
+%
+% Calculates the quaternion corresponding to a given 3x3 rotation matrix. 
+% The quaternion has a scalar component followed by three vector 
+% components. The quaternion component equations are used to calculate the
+% quaternion elements based off of the maximum qi.
+%
+% Q = resulting 4x1 quaternion [q0;q_vec]
+%
+% R = input 3x3 rotation matrix
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function Q = rot2Quat(R)
+q02 = (1 + trace(R) )/4;
+q12 = (1 + R(1,1) - R(2,2) -  R(3,3))/4;
+q22 = (1 - R(1,1) + R(2,2) -  R(3,3))/4;
+q32 = (1 - R(1,1) - R(2,2) + R(3,3))/4;
+
+if max([q02 q12 q22 q32]) == q02
+    q0 = sqrt(q02);
+    q1 = (R(3,2)-R(2,3))/ (4*q0);
+    q2 = (R(1,3)-R(3,1))/ (4*q0);
+    q3 = (R(2,1)-R(1,2))/ (4*q0);
+
+elseif max([q02 q12 q22 q32]) == q12
+
+    q1 = sqrt(q12);
+    q0 = (R(3,2)-R(2,3))/ (4*q1);
+    q2 = (R(1,2)+R(2,1))/ (4*q1);
+    q3 = (R(1,3)+R(3,1))/ (4*q1);
+
+elseif max([q02 q12 q22 q32]) == q22
+    q2 = sqrt(q22);
+    q0 = (R(1,3)-R(3,1))/ (4*q2);
+    q1 = (R(1,2)+R(2,1))/ (4*q2);
+    q3 = (R(2,3)+R(3,2))/ (4*q2);
+
+
+else
+    q3 = sqrt(q32);
+    q0 = (R(2,1)-R(1,2))/ (4*q3);
+    q1 = (R(1,3)+R(3,1))/ (4*q3);
+    q2 = (R(2,3)+R(3,2))/ (4*q3);
+end
+
+Q = [q0;q1;q2;q3];
+
+if Q(1) &lt; 0
+    Q = -Q; %Flip sign in case of negative scalar
+
+end 
+end</code></pre></details><details class="source-file" id="file-21"><summary>rot2RPY.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="rot2RPY.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% rot2RPY: Converts a rotation matrix to roll, pitch, and yaw.
+%
+% [roll, pitch, yaw] = rot2RPY(R)
+%
+% Calculates the two possible sets of roll, pitch, and yaw angles from a 
+% given rotation matrix. The solutions follow the ZYX rotation convention.
+% For singular cases, yaw is assumed zero.
+%
+% roll = 2x1 vector of roll angles (rad)
+% pitch = 2x1 vector of pitch angles (rad)
+% yaw = 2x1 vector of yaw angles (rad)
+%
+% R = input 3x3 rotation matrix
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function [roll, pitch, yaw] = rot2RPY(R)
+
+
+x = sqrt(R(1,1)^2 + R(2,1)^2);
+
+pitch = [atan2(-R(3,1), x); atan2(-R(3,1), -x)];
+
+if x &lt; 1e-6  %Case in which pitch = pi/2. Avoids singularity at this point.
+    yaw = [0; 0];
+roll = [atan2(-R(2,3), R(2,2)); atan2(-R(2,3), R(2,2))];
+
+else
+
+roll = [atan2((R(3,2) /cos(pitch(1))) , R(3,3) / cos(pitch(1))) ; ...
+atan2((R(3,2) /cos(pitch(2))) , R(3,3) / cos(pitch(2)))];
+
+yaw = [atan2((R(2,1) /cos(pitch(1))) , R(1,1) / cos(pitch(1))) ; ...
+    atan2((R(2,1) /cos(pitch(2))) , R(1,1) / cos(pitch(2)))];
+
+end
+end</code></pre></details><details class="source-file" id="file-22"><summary>rotationError.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="rotationError.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% rotationError: Calculates the error between two rotation matrices.
+%
+% e = rotationError(R_c, R_d)
+%
+% Calculates the rotation matrix that accounts for the error between two
+% rotation matrices. The error matrix e is equal to the angle axis
+% representation of R_d*R_c&#x27;. It is used for numerical approaches to
+% inverse kinematics.
+%
+% e = rotational error vector
+%
+% R_c = first rotation matrix.
+% R_d = 2nd rotation matrix
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% November 2026
+
+
+function e = rotationError(R_c, R_d)
+
+e = -rot2AngleAxis(R_d*R_c&#x27;);
+
+end</code></pre></details><details class="source-file" id="file-23"><summary>rotX.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="rotX.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% rotX: Calculates the rotation matrix about the x-axis by theta.
+%
+% R = rotX(theta)
+% Returns a rotation matrix for a rotation about the X axis using the
+% right-hand rule. Calculates the rotation matrix from the X-axis rotation
+% matrix equation.
+%
+% R = 3x3 rotation matrix
+%
+% theta = rotation angle (rad)
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function R = rotX(theta)
+
+c = cos(theta);
+s = sin(theta);
+
+R = [1 0 0;
+     0 c -s;
+     0 s c];
+
+end</code></pre></details><details class="source-file" id="file-24"><summary>rotY.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="rotY.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% rotY: Calculates the rotation matrix about the y-axis by theta.
+%
+% R = rotY(theta)
+% Returns a rotation matrix for a rotation about the Y axis using the
+% right-hand rule. Calculates the rotation matrix from the Y-axis rotation
+% matrix equation.
+% R = 3x3 rotation matrix
+%
+% theta = rotation angle (rad)
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function R = rotY(theta)
+
+c = cos(theta);
+s = sin(theta);
+
+R = [c 0 s;
+    0 1 0;
+    -s 0 c];
+
+end</code></pre></details><details class="source-file" id="file-25"><summary>rotZ.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="rotZ.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% rotZ: Calculates the rotation matrix about the Z-axis by theta.
+%
+% R = rotZ(theta)
+% Returns a rotation matrix for a rotation about the Z axis using the
+% right-hand rule. Calculates the rotation matrix from the Z-axis rotation
+% matrix equation.
+% R = 3x3 rotation matrix
+%
+% theta = rotation angle (rad)
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function R = rotZ(theta)
+
+c = cos(theta);
+s = sin(theta);
+
+R = [c -s 0;
+    s c 0;
+    0 0 1];
+
+end</code></pre></details><details class="source-file" id="file-26"><summary>rpy2Rot.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="rpy2Rot.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% rpy2Rot: Converts roll, pitch, and yaw to a rotation matrix.
+%
+% R = rpy2Rot(roll, pitch, yaw)
+%
+% Calculates a 3x3 rotation matrix using three successive rotations about 
+% the X, Y, and Z axes. The rotations follow the order where R = 
+% rotZ(yaw)*rotY(pitch)*rotX(roll).
+%
+% R = 3x3 rotation matrix
+%
+% roll = 2x1 vector of roll angles (rad)
+% pitch = 2x1 vector of pitch angles (rad)
+% yaw = 2x1 vector of yaw angles (rad)
+%
+
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function R = rpy2Rot(roll, pitch, yaw)
+
+cr = cos(roll);
+sr = sin(roll);
+
+cp = cos(pitch);
+sp= sin(pitch);
+
+cy = cos(yaw);
+sy = sin(yaw);
+
+% Calculate rotation matrix from roll, pitch, and yaw.
+R = [cy*cp, cy*sp*sr - sy*cr, cy*sp*cr + sy*sr;
+     sy*cp, sy*sp*sr + cy*cr, sy*sp*cr - cy*sr;
+      -sp,   cp*sr,            cp*cr];
+
+end</code></pre></details><details class="source-file" id="file-27"><summary>transError.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="transError.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% transError: Calculates the error between two transformations.
+%
+% e = transError(T_c, T_d)
+%
+% Calculates the position and rotation error between two
+% homogeneous transformation matrices. It is useful for numerical iterative
+% approaches to inverse kinematics. Results in a 6x1 error vector in which
+% the first 3 entries are position error and the last 3 encode the rotation
+% error.
+%
+% e =  6x1 transformation error vector
+%
+% T_c = 1st homogeneous transformation matrix
+% T_d = 2nd homogeneous transformation matrix
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% November 2026
+
+function e = transError(T_c, T_d)
+ep = T_c(1:3,4)-T_d(1:3,4);
+er = rotationError(T_c(1:3,1:3),T_d(1:3,1:3));
+
+e = [ep;er];
+
+end</code></pre></details><details class="source-file" id="file-28"><summary>transform2Twist.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="transform2Twist.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% transform2Twist: Converts a transformation matrix to a twist vector.
+%
+% t = transform2Twist(H)
+%
+% Calculates the 6x1 twist vector corresponding to a given homogeneous 
+% transformation matrix. The rotation matrix is converted into its 
+% angle-axis representation, and the translation is used to calculate the 
+% linear twist component. 
+%
+% t = resulting 6x1 twist vector [v;omega*theta]
+%
+% H = input 4x4 homogeneous transformation matrix
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function t = transform2Twist(H)
+
+R = H(1:3,1:3);
+d = H(1:3,4);
+Omega = rot2AngleAxis(R);
+theta = norm(Omega);
+
+if theta &lt;1e-6
+v = d;
+
+    else
+    k = Omega/theta;
+    K = cpMap(k);
+    x = (theta*eye(3) + (1-cos(theta))*K + (theta-sin(theta))*K^2);
+    v = x\d;
+
+
+end
+t = [v(1);v(2);v(3);Omega(1);Omega(2);Omega(3)];
+end</code></pre></details><details class="source-file" id="file-29"><summary>twist2Transform.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="twist2Transform.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% twist2Transform: Converts a twist vector to a transformation matrix.
+%
+% H = twist2Transform(t)
+%
+% Calculates the 4x4 homogeneous transformation matrix from a given 6x1 
+% twist vector. The first three elements represent the linear twist 
+% component, while the last three represent the angle-axis rotation. 
+% The rotation and translation are calculated separately and combined into
+% one matrix. Pure translation is handled as a special case.
+%
+% H = 4x4 transformation matrix
+%
+% t = input 6x1 twist vector [v;omega*theta]
+%
+% William Pado
+% Student number omitted for public portfolio
+% MEGN 544
+% October 2026
+
+function H = twist2Transform(t)
+
+v = t(1:3);
+Omega = t(4:6);
+theta = norm(Omega);
+
+if theta == 0
+    R = eye(3);
+    d = v;
+else
+    k = Omega/theta;
+    K = cpMap(k);
+    R = angleAxis2Rot(Omega);
+    d = (theta*eye(3) + (1-cos(theta))*K + (theta-sin(theta))*K^2)*v;
+end
+H = [R d; 0 0 0 1];</code></pre></details>
+      </div>
+    </section>
+  </main>
+  <script>
+  // The original source is embedded as plain text so this page works locally and on GitHub Pages.
+  document.querySelectorAll('.source-download').forEach(button => {
+    button.addEventListener('click', () => {
+      const code = button.closest('details').querySelector('code').textContent;
+      const url = URL.createObjectURL(new Blob([code], {type:'text/plain;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = button.dataset.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+  });
+  document.querySelectorAll('.source-copy').forEach(button => {
+    button.addEventListener('click', async () => {
+      const details = button.closest('details');
+      const code = details.querySelector('code');
+      const status = details.querySelector('.copy-status');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = 'Copied';
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Code selected. Use Ctrl+C.';
+      }
+    });
+  });
+  </script>
+</body>
+</html>

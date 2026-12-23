@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Wildfire — MATLAB source | William Pado</title>
+  <link rel="stylesheet" href="../css/portfolio.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navigation" aria-label="Source navigation">
+      <a class="site-name" href="../../index.html">William Pado</a>
+      <div class="nav-links"><a href="../../index.html#wildfire">Back to project</a></div>
+    </nav>
+  </header>
+  <main class="page code-page">
+    <section class="main-section">
+      <h1>Wildfire — MATLAB source</h1>
+      <p class="source-note">1 source file · open a filename to view and download it.</p>
+      
+      <div class="source-list">
+        <details class="source-file" open id="file-0"><summary>Wildfire.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Wildfire.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function Wildfire
+clc
+close all
+% Combustion project
+% Wildfire energy balance
+N = 100; % Number of spacial nodes
+M = 100;
+dx = 2; % Step size in m
+dy = 2;
+A = dx*dy;
+dt = .12; % Time step
+tend = 4800;
+stepsPerFrame = 100;
+density = .84; % Probability of fuel at a node
+moisture = .15;
+forestSeed = 17;
+rockDensity = .15; % Rock constants
+rockMinDiameter = 4;
+rockMaxDiameter = 20;
+rockSeed = 29;
+
+atmFraction = .1; % Fraction of radiation lost to atmoshpere
+retainedFraction = .1;
+sideFraction = (1-atmFraction-retainedFraction)  / 4;
+
+sigma = 5.670374419e-8;%Atmosphere
+emissivity = 1;
+h = 8;
+Tatm = 22 +273.15;
+LHV = 17.4e6; % Combustion constants
+tau = 40;
+Tign = 565; % Ignition temp
+Tstart = 950;
+cpDry = 1650; % Thermal properties
+cpWater = 4180;
+Cair = 35000;
+Crock = 1e5;
+latent = 2.26e6; % Evaporation
+Tboil = 373.15;
+assert(atmFraction&gt;=0 &amp;&amp; retainedFraction&gt;=0 &amp;&amp; sideFraction&gt;=0,&#x27;Invalid radiation distribution&#x27;)
+
+% Define internode reactions and losses
+burnrate = @(m,T) (m./tau).*(T&gt;=Tign); % kg/s
+combheat = @(dm) LHV*dm /dt; % W
+radheat = @(T) emissivity*sigma*A*(T.^4 - Tatm^4);
+convloss = @(T) h*A*(T-Tatm);
+directionheat = @(Q) sideFraction*Q;
+capacity = @(mf,mw) Cair + mf*cpDry+mw*cpWater;
+
+buildUI(); % Calls simulation
+
+%% Finite method
+function [Tnext,fuelnext,waternext,Qcomb,Qin] = finiteMethod(Tnode,fuel,water,evaporation,rock)
+    C = capacity(fuel,water) + Crock*rock; % Capactity at curr timestep
+    rate = burnrate(fuel,Tnode); % Rate of fuel consumption
+    if evaporation % Cant burn if water is still in node
+        rate = rate.*(water&lt;=1e-9);
+    end
+    dm = min(fuel,dt*rate);
+    Qcomb = combheat(dm); % Heat generated
+    Trad = Tnode + dt*Qcomb ./C; % Est temp for radiation
+    Qrad = radheat(Trad);
+    Qdirection = directionheat(Qrad);
+    leftin = zeros(N,M); % Empty matricies to store heat from surrounding nodes
+    rightin = zeros(N,M);
+    upin = zeros(N, M);
+    downin = zeros(N,M);
+    leftin(:,2:end) = Qdirection(:,1:end-1); % Shift matricies in direction of heat transfer
+    rightin(:,1:end-1) = Qdirection(:,2:end);
+    upin(2:end,:) = Qdirection(1:end-1,:);
+    downin(1:end-1,:) = Qdirection(2:end,:);
+    uin = leftin + rightin+ upin + downin;
+    QatmRad = atmFraction*Qrad; % Heat loss to atmosphere
+    QatmConv = convloss(Trad);
+    Qatm = QatmRad + QatmConv;
+    uout = 4*Qdirection + Qatm; % Total outgoing heat rate
+    Qin = uin;
+    Qnet = Qcomb + uin - uout; % Energy balance
+    dE = dt*Qnet;
+    dmwater = zeros(N,M); % Calculate evaporation after heat is disperesed
+    if evaporation
+        Qavailable = max(0,C.*(Tnode-Tboil) + dE);
+        dmwater = min(water,Qavailable  / latent);
+    end
+    Eevap = dmwater*latent;
+    Tnext = Tnode + (dE-Eevap)./C; % Update all node states
+    fuelnext = fuel - dm;
+    waternext = water-dmwater;
+end
+
+%% Simulation
+function buildUI()
+    rng(forestSeed); % Same forest for each sim
+    fuelbase = (4+8*rand(N,M)).*(rand(N,M)&lt;density);
+    fuelbase(round(N/2),round(M/2)) = 8; % Make sure fuel exists at center
+    fuel0 = fuelbase;
+    fuel = fuel0;
+    water = moisture*fuel;
+    Tnode = ones(N,M)*Tatm;
+    Qcomb = zeros(N,M);
+    Qin = zeros(N,M);
+    gap = false(N,M);
+    rock = false(N,M);
+    fig = figure(&#x27;Name&#x27;,&#x27;Wildfire Energy Balance&#x27;,&#x27;NumberTitle&#x27;,&#x27;off&#x27;,&#x27;Position&#x27;,[100 100 1400 850]);
+    ax1 = axes(&#x27;Parent&#x27;,fig,&#x27;Position&#x27;,[.04 .46 .49 .46]); % Forest plot
+    forestMap = image(ax1,forestRGB(Tnode,fuel,fuel0,Qcomb,gap,rock));
+    axis(ax1,&#x27;image&#x27;)
+    title(ax1,&#x27;Wildfire Propagation&#x27;)
+    xlabel(ax1,&#x27;Green: Forest | Red/Yellow: Fire | Gray: Rock | Black: Burned&#x27;)
+    ax2 = axes(&#x27;Parent&#x27;,fig,&#x27;Position&#x27;,[.58 .60 .34 .32]); % Temperature plot
+    tempMap = imagesc(ax2,Tnode - 273.15);
+    axis(ax2,&#x27;image&#x27;)
+    colormap(ax2,hot(256))
+    colorbar(ax2)
+    caxis(ax2,[0 2000])
+    title(ax2,&#x27;Temperature (C)&#x27;)
+    ax3 = axes(&#x27;Parent&#x27;,fig,&#x27;Position&#x27;,[.58 .25 .34 .28]); % Incoming radiation plot
+    heatMap = imagesc(ax3,Qin/A/1000);
+    axis(ax3,&#x27;image&#x27;)
+    colormap(ax3,hot(256))
+    colorbar(ax3)
+    caxis(ax3,[0 400])
+    title(ax3,&#x27;Incoming Radiation (kW/m^2)&#x27;)
+    ax4 = axes(&#x27;Parent&#x27;,fig,&#x27;Position&#x27;,[.08 .26 .40 .13]); % Heat released and fuel consumed vs time
+    yyaxis(ax4,&#x27;left&#x27;)
+    fuelLine = plot(ax4,0,0);
+    ylabel(ax4,&#x27;Fuel Consumed (%)&#x27;)
+    ylim(ax4,[0 100])
+    yyaxis(ax4,&#x27;right&#x27;)
+    powerLine = plot(ax4,0,0);
+    ylabel(ax4,&#x27;Heat Release (MW)&#x27;)
+    xlabel(ax4,&#x27;Time (s)&#x27;)
+    grid(ax4,&#x27;on&#x27;)
+    run = uicontrol(fig,&#x27;Style&#x27;,&#x27;togglebutton&#x27;,&#x27;String&#x27;,&#x27;Start/Pause&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.04 .025 .12 .045]); % UI controls
+    reset = uicontrol(fig,&#x27;Style&#x27;,&#x27;togglebutton&#x27;,&#x27;String&#x27;,&#x27;Reset / Apply&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.17 .025 .12 .045],&#x27;Value&#x27;,1);
+    evap = uicontrol(fig,&#x27;Style&#x27;,&#x27;checkbox&#x27;,&#x27;String&#x27;,&#x27;Evaporation&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.31 .025 .13 .045],&#x27;Value&#x27;,1);
+    wet = uicontrol(fig,&#x27;Style&#x27;,&#x27;slider&#x27;,&#x27;Min&#x27;,0,&#x27;Max&#x27;,.7,&#x27;Value&#x27;,moisture,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.46 .025 .20 .035]);
+    wetText = uicontrol(fig,&#x27;Style&#x27;,&#x27;text&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.44 .065 .24 .028]);
+    status = uicontrol(fig,&#x27;Style&#x27;,&#x27;text&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.69 .01 .30 .075]);
+    gapBox = uicontrol(fig,&#x27;Style&#x27;,&#x27;checkbox&#x27;,&#x27;String&#x27;,&#x27;Add Gap&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.04 .11 .10 .04]); % Gap dimensions
+    uicontrol(fig,&#x27;Style&#x27;,&#x27;text&#x27;,&#x27;String&#x27;,&#x27;Length (m)&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.14 .115 .08 .028]);
+    gapL = uicontrol(fig,&#x27;Style&#x27;,&#x27;edit&#x27;,&#x27;String&#x27;,&#x27;80&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.22 .11 .06 .04]);
+    uicontrol(fig,&#x27;Style&#x27;,&#x27;text&#x27;,&#x27;String&#x27;,&#x27;Width (m)&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.29 .115 .08 .028]);
+    gapW = uicontrol(fig,&#x27;Style&#x27;,&#x27;edit&#x27;,&#x27;String&#x27;,&#x27;10&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.37 .11 .06 .04]);
+    rockBox = uicontrol(fig,&#x27;Style&#x27;,&#x27;checkbox&#x27;,&#x27;String&#x27;,&#x27;Add Rocks&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.04 .17 .11 .04]); % Rock settings
+    rockSlider = uicontrol(fig,&#x27;Style&#x27;,&#x27;slider&#x27;,&#x27;Min&#x27;,0,&#x27;Max&#x27;,.6,&#x27;Value&#x27;,rockDensity,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.17 .17 .25 .035]);
+    rockText = uicontrol(fig,&#x27;Style&#x27;,&#x27;text&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.43 .17 .16 .035]);
+    uicontrol(fig,&#x27;Style&#x27;,&#x27;text&#x27;,&#x27;String&#x27;,&#x27;Rock Seed&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.61 .175 .08 .025]);
+    seedBox = uicontrol(fig,&#x27;Style&#x27;,&#x27;edit&#x27;,&#x27;String&#x27;,num2str(rockSeed),&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.69 .17 .07 .04]);
+    coverageText = uicontrol(fig,&#x27;Style&#x27;,&#x27;text&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.78 .17 .19 .035]);
+    uicontrol(fig,&#x27;Style&#x27;,&#x27;text&#x27;,&#x27;String&#x27;,&#x27;Reset / Apply after changing terrain&#x27;,&#x27;Units&#x27;,&#x27;normalized&#x27;,&#x27;Position&#x27;,[.55 .11 .38 .035]);
+    time = 0; % Initalize timestep and things to be plotted
+    step = 0;
+    maxSteps = round(tend / dt);
+    histT = 0;
+    histFuel = 0;
+    histPower = 0;
+    initialFuel = sum(fuel0(:));
+    initialWater = sum(water(:));
+    while isgraphics(fig)
+        drawnow limitrate
+        if ~isgraphics(fig)
+            break
+        end
+        wetValue = get(wet,&#x27;Value&#x27;); % Get values from window
+        evaporation = get(evap,&#x27;Value&#x27;);
+        rho = get(rockSlider,&#x27;Value&#x27;);
+        set(wetText,&#x27;String&#x27;,sprintf(&#x27;Moisture: %.0f%%&#x27;,100*wetValue));
+        set(rockText,&#x27;String&#x27;,sprintf(&#x27;Rock Density: %.0f%%&#x27;,100*rho));
+        if get(reset,&#x27;Value&#x27;) % Reset all values and generate forest again
+            set(reset,&#x27;Value&#x27;,0)
+            set(run,&#x27;Value&#x27;,0)
+            gapLength = readSize(gapL,80,dy,N*dy);
+            gapWidth = readSize(gapW,10,dx,M*dx);
+            seed = round(readSize(seedBox,rockSeed,1,2^32-1));
+            set(seedBox,&#x27;String&#x27;,num2str(seed));
+            [gap,rock,coverage] = obstacles(get(gapBox,&#x27;Value&#x27;),get(rockBox,&#x27;Value&#x27;),gapLength,gapWidth,rho,seed);
+            set(coverageText,&#x27;String&#x27;,sprintf(&#x27;Actual Coverage: %.1f%%&#x27;,coverage));
+            fuel0 = fuelbase;
+            fuel0(gap | rock) = 0; % Rocks and gaps have no fuel
+            fuel = fuel0;
+            water = wetValue*fuel;
+            Tnode = ones(N,M)*Tatm;
+            ic = round(N/2); % Inital location of fire
+            jc = round(M/2);
+            [r,c] = find(fuel&gt;0);
+            if ~isempty(r)
+                if fuel(ic,jc)==0 % Find closest node with fuel if there isnt fuel at center
+                    [~,idx] = min((r-ic).^2+(c-jc).^2);
+                    ic = r(idx);
+                    jc = c(idx);
+                end
+                ignition = false(N,M);
+                ignition(max(1,ic-1):min(N,ic+1),max(1,jc-1):min(M,jc+1)) = true;
+                ignition = ignition &amp; fuel&gt;0;
+                Tnode(ignition) = Tstart; % Start fire in 3x3 area
+                water(ignition) = 0;
+            end
+            Qcomb = LHV*burnrate(fuel,Tnode);
+            Qin = zeros(N,M);
+            time = 0;
+            step = 0;
+            histT = 0;
+            histFuel = 0;
+            histPower = sum(Qcomb(:)) /1e6;
+            initialFuel = sum(fuel0(:));
+            initialWater = sum(water(:));
+        elseif get(run,&#x27;Value&#x27;) &amp;&amp; step&lt;maxSteps
+            for k = 1:stepsPerFrame % Calculate several timesteps before plotting
+                [Tnode,fuel,water,Qcomb,Qin] = finiteMethod(Tnode,fuel,water,evaporation,rock);
+                step = step+1;
+                time = step*dt;
+                if step&gt;=maxSteps
+                    set(run,&#x27;Value&#x27;,0)
+                    break
+                end
+            end
+            histT(end+1) = time;
+            histFuel(end+1) = 100*(initialFuel-sum(fuel(:)))  / max(initialFuel,eps);
+            histPower(end+1) = sum(Qcomb(:))/1e6;
+        else
+            pause(.03)
+            continue
+        end
+        set(forestMap,&#x27;CData&#x27;,forestRGB(Tnode,fuel,fuel0,Qcomb,gap,rock)); % Update plots
+        set(tempMap,&#x27;CData&#x27;,Tnode-273.15);
+        set(heatMap,&#x27;CData&#x27;,Qin/A/1000);
+        set(fuelLine,&#x27;XData&#x27;,histT,&#x27;YData&#x27;,histFuel);
+        set(powerLine,&#x27;XData&#x27;,histT,&#x27;YData&#x27;,histPower);
+        gapTemp = max([Tatm;Tnode(gap)]) -273.15; % Get max temp in gap and rocks
+        rockTemp = max([Tatm;Tnode(rock)])-273.15;
+        waterLost = initialWater - sum(water(:));
+        set(status,&#x27;String&#x27;,sprintf([&#x27;Time: %.1f s | Burning: %d\n&#x27; &#x27;Consumed: %.1f%% | Water Lost: %.1f kg\n&#x27; &#x27;Gap: %.0f C | Rock: %.0f C&#x27;],time,nnz(Qcomb&gt;0),histFuel(end),waterLost,gapTemp,rockTemp));
+    end
+end
+
+%% Functions for making the forest
+function [gap,rock,coverage] = obstacles(gapOn,rockOn,gapLength,gapWidth,rho,seed)
+    gap = false(N,M);
+    rock = false(N,M);
+    if gapOn % Generate a gap in forest
+        nr = min(N,max(1,round(gapLength/dy)));
+        nc = min(M,max(1,round(gapWidth/dx)));
+        r = max(1,min(N-nr+1,round(N/2)-floor(nr/2)));
+        c = max(1,min(M-nc+1,round(.65*M)-floor(nc/2)));
+        gap(r:r+nr-1,c:c+nc-1) = true;
+    end
+    protected = false(N,M); % No rocks where fire starts
+    ic = round(N/2);
+    jc = round(M/2);
+    protected(max(1,ic-1):min(N,ic+1),max(1,jc-1):min(M,jc+1)) = true;
+    available = ~(gap | protected);
+    target = ceil(rho*nnz(available)); % Number of nodes that should be rock
+    coverage = 0;
+    if rockOn
+        rs = RandStream(&#x27;mt19937ar&#x27;,&#x27;Seed&#x27;,seed); % Random number generator for rocks
+        count = 0;
+        attempts = 0;
+        while count&lt;target &amp;&amp; attempts&lt;5000
+            attempts = attempts+1;
+            r = randi(rs,N);
+            c = randi(rs,M);
+            diameter = rockMinDiameter + (rockMaxDiameter-rockMinDiameter)*rand(rs);
+            radius = diameter /2;
+            rr = max(1,r-ceil(radius/dy)):min(N,r+ceil(radius/dy));
+            cc = max(1,c-ceil(radius/dx)):min(M,c+ceil(radius/dx));
+            [X,Y] = meshgrid(cc,rr);
+            disk = ((X-c)*dx).^2+((Y-r)*dy).^2&lt;=radius^2; % Circle equation
+            if any(any(disk &amp; protected(rr,cc)))
+                continue
+            end
+            newrock = disk &amp; available(rr,cc) &amp; ~rock(rr,cc); % Dont count overlapping rock twice
+            rock(rr,cc) = rock(rr,cc) | newrock;
+            count = count + nnz(newrock);
+        end
+        coverage = 100*nnz(rock) / max(1,nnz(available));
+    end
+end
+
+function value = readSize(box,default,lo,hi) % Checks if entered dimensions are valid
+    value = str2double(get(box,&#x27;String&#x27;));
+    if ~isfinite(value) || value&lt;=0
+        value = default;
+    end
+    value = min(hi,max(lo,value));
+    set(box,&#x27;String&#x27;,num2str(value));
+end
+
+function RGB = forestRGB(Tnode,fuel,fuel0,Qcomb,gap,rock) % Makes forest image based off node state
+    Qmax = max(eps,max(fuel0(:)))*LHV/tau;
+    intensity = min(1,Qcomb /Qmax);
+    bare = fuel0==0 &amp; ~gap &amp; ~rock; % Determine what state each node is in
+    burning = Qcomb&gt;0 &amp; fuel0&gt;0;
+    burned = fuel&lt;.05*fuel0 &amp; ~burning;
+    heating = Tnode&gt;Tboil &amp; fuel0&gt;0 &amp; ~burning &amp; ~burned;
+    R = .15*ones(N,M); % Inital forest color
+    G = .55*ones(N,M);
+    B = .20*ones(N,M);
+    R(bare) = .72; % Bare ground color
+    G(bare) = .67;
+    B(bare) = .56;
+    R(burned) = .1; % Burnt fuel
+    G(burned) = .1;
+    B(burned) = .1;
+    R(heating) = .8; % Fuel heating but not burning
+    G(heating) = .65;
+    B(heating) = .2;
+    R(burning) = 1; % Fire color based on heat release rate
+    G(burning) = .05 + .95*intensity(burning);
+    B(burning) = 0;
+    heatIntensity = min(1,max(0,(Tnode-Tatm) / (Tign-Tatm)));
+    R(gap) = .95-.35*heatIntensity(gap); % Gap turns purple as it heats
+    G(gap) = .95-.85*heatIntensity(gap);
+    B(gap) = .95;
+    R(rock) = .46+.54*heatIntensity(rock); % Rock color changes w temp
+    G(rock) = .48-.30*heatIntensity(rock);
+    B(rock) = .50-.40*heatIntensity(rock);
+    RGB = cat(3,R,G,B);
+end
+end</code></pre></details>
+      </div>
+    </section>
+  </main>
+  <script>
+  // The original source is embedded as plain text so this page works locally and on GitHub Pages.
+  document.querySelectorAll('.source-download').forEach(button => {
+    button.addEventListener('click', () => {
+      const code = button.closest('details').querySelector('code').textContent;
+      const url = URL.createObjectURL(new Blob([code], {type:'text/plain;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = button.dataset.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+  });
+  document.querySelectorAll('.source-copy').forEach(button => {
+    button.addEventListener('click', async () => {
+      const details = button.closest('details');
+      const code = details.querySelector('code');
+      const status = details.querySelector('.copy-status');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = 'Copied';
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Code selected. Use Ctrl+C.';
+      }
+    });
+  });
+  </script>
+</body>
+</html>

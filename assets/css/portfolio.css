@@ -251,3 +251,67 @@ figcaption {
   font: 13px/1.6 Consolas, "Cascadia Code", "Courier New", monospace;
 }
 @media(max-width:700px){ .project-media { margin: 14px 0 20px; } .project-media img, .project-media video { max-height: none; } }
+
+/* Original report figures: large, readable images; no cropping of the technical plots. */
+.project-credit { font-size: .88rem; color: var(--muted); margin: 9px 0 14px; }
+.project-links { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 18px; }
+.report-figure { max-width: 900px; margin: 18px 0 22px; min-width: 0; }
+.report-figure img {
+  width: 100%;
+  height: auto;
+  max-height: 560px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #171d25;
+  display: block;
+}
+.report-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; max-width: 900px; margin: 16px 0 22px; }
+.report-grid .report-figure { margin: 0; }
+.report-grid .report-figure img { height: clamp(180px, 28vw, 300px); max-height: none; object-fit: contain; }
+.intro, .project-description, .project p, figcaption { white-space: pre-line; }
+
+/* The content editor appears only in a local file or with ?edit=1. */
+.editor-toggle {
+  position: fixed; right: 24px; bottom: 24px; z-index: 20;
+  background: #263b53; color: var(--heading); border: 1px solid var(--link);
+  padding: 10px 17px; border-radius: 5px; cursor: pointer;
+  font: 600 14px/1.4 "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 4px 20px #0004;
+}
+.content-editor {
+  box-sizing: border-box; width: min(840px, calc(100% - 28px)); max-height: 90vh;
+  color: var(--text); background: var(--header); border: 1px solid var(--line); border-radius: 8px; padding: 0;
+}
+.content-editor::backdrop { background: #060a10c9; }
+.content-editor form { display: flex; flex-direction: column; max-height: 90vh; }
+.editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px 8px; }
+.editor-heading h2 { font-size: 1.3rem; margin: 0; }
+.editor-instructions { font-size: .9rem; margin: 0; padding: 0 24px 14px; max-width: 75ch; }
+.editor-fields { overflow: auto; padding: 0 24px 10px; min-height: 0; }
+.editor-group { padding: 0; border-top: 1px solid var(--line); }
+.editor-group summary { cursor: pointer; padding: 13px 0; font-weight: 600; color: var(--heading); }
+.editor-group-body { padding-bottom: 10px; }
+.editor-field { margin: 0 0 14px; display: grid; gap: 5px; }
+.editor-field label { font-size: 13px; color: var(--muted); }
+.editor-field input, .editor-field textarea {
+  width: 100%; background: var(--background); color: var(--text);
+  border: 1px solid var(--line); border-radius: 4px; padding: 10px; font: inherit; font-size: 14px;
+}
+.editor-field textarea { resize: vertical; }
+.editor-field input:focus, .editor-field textarea:focus { outline: 2px solid var(--link); outline-offset: 0; }
+.editor-actions { background: var(--header); border-top: 1px solid var(--line); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 14px 24px; }
+.editor-primary, .editor-secondary { cursor: pointer; font: 600 14px/1.3 "Segoe UI", system-ui, sans-serif; border: 1px solid var(--line); padding: 9px 13px; border-radius: 4px; }
+.editor-primary { background: #2b5180; color: #f1f5fc; border-color: #547ca4; }
+.editor-secondary { background: var(--background); color: var(--text); }
+.editor-primary:hover, .editor-secondary:hover, .editor-toggle:hover { border-color: var(--link-hover); }
+@media(max-width: 700px) {
+  .report-grid { grid-template-columns: 1fr; gap: 15px; }
+  .report-grid .report-figure img { height: auto; max-height: 420px; }
+  .report-figure img { max-height: none; }
+  .editor-heading { padding: 15px 14px 8px; }
+  .editor-instructions, .editor-fields { padding-left: 14px; padding-right: 14px; }
+  .editor-actions { padding: 12px 14px; }
+  .editor-toggle { bottom: 15px; right: 15px; }
+}
+.intro { white-space: normal; }

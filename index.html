@@ -9,6 +9,14 @@
 </head>
 <body>
 
+  <!-- EDITING THIS PORTFOLIO
+       Double-click index.html on your computer, then choose Edit content.
+       The one form covers every visible title, paragraph, caption, and link label.
+       Download index.html from the form, replace this file, and upload only that file
+       for text-only updates. You can also edit the plain HTML in this file directly.
+       All image/video paths and CSS stay separate in assets/.
+  -->
+
   <!-- Main navigation: these links scroll to sections on this same page. -->
   <header class="site-header">
     <nav class="navigation" aria-label="Main navigation">
@@ -94,16 +102,209 @@
       </div>
     </section>
 
-    <!-- Five graduate projects. Each is an anchor on the same page. -->
+    <!-- GRADUATE PROJECTS — ordered by priority. -->
     <section id="projects" class="main-section">
       <h2>Graduate Projects</h2>
       <nav class="project-index" aria-label="Project shortcuts">
-        <a href="#wildfire">Wildfire</a>
-        <a href="#hummingbird">Hummingbird</a>
         <a href="#fem-fdm">FEM / FDM</a>
         <a href="#whiteboard">Drawing Robot</a>
         <a href="#robot-programming">Robot Programming</a>
+        <a href="#wildfire">Wildfire</a>
+        <a href="#hummingbird">Hummingbird</a>
       </nav>
+
+      <!-- PROJECT 1 — Edit the title, paragraph, and figure captions directly here or in the local content editor. -->
+      <article class="project" id="fem-fdm">
+        <h3>FEM / FDM — Lithium Diffusion</h3>
+        <p class="project-description">Numerical modeling of lithium diffusion in an electrode particle using one- and two-dimensional finite element methods and finite difference methods in MATLAB. The project compares Crank–Nicolson and explicit time discretization, verifies solutions against analytical results, and examines convergence and numerical stability.</p>
+        <p class="project-credit">MEGN 502 — Advanced Engineering Analysis · Team project with Ben Napier</p>
+        <div class="project-links">
+          <a class="source-link" href="assets/source/fem-fdm.html">View MATLAB source (16 files)</a>
+        </div>
+        <figure class="project-media">
+          <video id="diffusion-animation" controls playsinline muted loop preload="metadata" poster="assets/media/diffusion-poster.png" aria-label="Original two-dimensional diffusion animation">
+            <source src="assets/media/diffusion.mp4" type="video/mp4"/>
+            <a href="assets/media/diffusion.mp4">Open diffusion animation</a>
+          </video>
+          <figcaption>Original MATLAB animation of the two-dimensional diffusion solution.</figcaption>
+        </figure>
+        <h4>Numerical results</h4>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/1d-exact-comparison.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/1d-exact-comparison.png" alt="Crank–Nicolson FEM compared with the exact solution at t = 0, 0.1, and 0.5." loading="lazy" decoding="async" /></a>
+          <figcaption>Crank–Nicolson FEM compared with the exact solution at t = 0, 0.1, and 0.5.</figcaption>
+        </figure>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/2d-diffusion-surfaces.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/2d-diffusion-surfaces.png" alt="Two-dimensional FEM solution at time indices k = 0, 1, and 10." loading="lazy" decoding="async" /></a>
+          <figcaption>Two-dimensional FEM solution at time indices k = 0, 1, and 10.</figcaption>
+        </figure>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/1d-error-convergence.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/1d-error-convergence.png" alt="Log–log error comparisons of the three one-dimensional methods with the second-order reference." loading="lazy" decoding="async" /></a>
+          <figcaption>Log–log error comparisons of the three one-dimensional methods with the second-order reference.</figcaption>
+        </figure>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/fem-report/explicit-unstable.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/explicit-unstable.png" alt="Explicit FDM, r = 0.625 — unstable." loading="lazy" decoding="async" /></a>
+            <figcaption>Explicit FDM, r = 0.625 — unstable.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/fem-report/cn-above-explicit-limit.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/cn-above-explicit-limit.png" alt="Crank–Nicolson FDM, r = 0.625 — stable for the same parameters." loading="lazy" decoding="async" /></a>
+            <figcaption>Crank–Nicolson FDM, r = 0.625 — stable for the same parameters.</figcaption>
+          </figure>
+        </div>
+        <details class="additional-media">
+          <summary>Additional report figures and error tables</summary>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/1d-diffusion-surface.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/1d-diffusion-surface.png" alt="One-dimensional FEM diffusion surface." loading="lazy" decoding="async" /></a>
+          <figcaption>One-dimensional FEM diffusion surface.</figcaption>
+        </figure>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/fem-report/2d-error-convergence.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/2d-error-convergence.png" alt="2D FEM log–log error plot." loading="lazy" decoding="async" /></a>
+            <figcaption>2D FEM log–log error plot.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/fem-report/2d-convergence-rate.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/2d-convergence-rate.png" alt="2D FEM convergence rate approaching second order." loading="lazy" decoding="async" /></a>
+            <figcaption>2D FEM convergence rate approaching second order.</figcaption>
+          </figure>
+        </div>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/1d-convergence-rate.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/1d-convergence-rate.png" alt="Convergence rates of the three one-dimensional methods." loading="lazy" decoding="async" /></a>
+          <figcaption>Convergence rates of the three one-dimensional methods.</figcaption>
+        </figure>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/crank-nicolson-fdm.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/crank-nicolson-fdm.png" alt="Crank–Nicolson FDM at refinement levels j = 0 to 4." loading="lazy" decoding="async" /></a>
+          <figcaption>Crank–Nicolson FDM at refinement levels j = 0 to 4.</figcaption>
+        </figure>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/crank-nicolson-fem.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/crank-nicolson-fem.png" alt="Crank–Nicolson FEM at refinement levels j = 0 to 4." loading="lazy" decoding="async" /></a>
+          <figcaption>Crank–Nicolson FEM at refinement levels j = 0 to 4.</figcaption>
+        </figure>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/explicit-fdm.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/explicit-fdm.png" alt="Explicit FDM at refinement levels j = 0 to 4." loading="lazy" decoding="async" /></a>
+          <figcaption>Explicit FDM at refinement levels j = 0 to 4.</figcaption>
+        </figure>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/fem-report/explicit-stable.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/explicit-stable.png" alt="Explicit FDM, r = 0.25." loading="lazy" decoding="async" /></a>
+            <figcaption>Explicit FDM, r = 0.25.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/fem-report/cn-stable.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/cn-stable.png" alt="Crank–Nicolson FDM, r = 0.25." loading="lazy" decoding="async" /></a>
+            <figcaption>Crank–Nicolson FDM, r = 0.25.</figcaption>
+          </figure>
+        </div>
+        <figure class="report-figure">
+          <a href="assets/media/fem-report/1d-method-error-table.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/1d-method-error-table.png" alt="Errors and convergence rates for the three methods." loading="lazy" decoding="async" /></a>
+          <figcaption>Errors and convergence rates for the three methods.</figcaption>
+        </figure>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/fem-report/2d-error-table.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/2d-error-table.png" alt="2D FEM error and convergence table." loading="lazy" decoding="async" /></a>
+            <figcaption>2D FEM error and convergence table.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/fem-report/grid.png" target="_blank" rel="noopener"><img src="assets/media/fem-report/grid.png" alt="Two-dimensional spatial mesh, h = 0.1." loading="lazy" decoding="async" /></a>
+            <figcaption>Two-dimensional spatial mesh, h = 0.1.</figcaption>
+          </figure>
+        </div>
+        </details>
+      </article>
+
+      <!-- PROJECT 2 — Actual design, prototype, and drawing results from the final report. -->
+      <article class="project" id="whiteboard">
+        <h3>Drawing Robot — Robot Mechanics</h3>
+        <p class="project-description">A three-degree-of-freedom whiteboard drawing robot with two static stepper motors driving a parallel linkage and a servo-operated marker. Images are vectorized into paths, converted to Cartesian waypoints, and executed through inverse kinematics and synchronized stepper motor control on a Raspberry Pi.</p>
+        <p class="project-credit">MEGN 544 — Robot Mechanics · Team project with Robert Mabbs, Rygar Schyberg, and Logan Stewart</p>
+        <div class="project-links">
+          <a class="source-link" href="https://github.com/RobotMabbs/ROBO-544-DrawBot" target="_blank" rel="noopener noreferrer">View final project source on GitHub</a>
+        </div>
+        <figure class="report-figure">
+          <a href="assets/media/drawbot-report/robot-with-drawing.jpg" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/robot-with-drawing.jpg" alt="Final drawing alongside the physical robot." loading="lazy" decoding="async" /></a>
+          <figcaption>Final drawing alongside the physical robot.</figcaption>
+        </figure>
+        <h4>Mechanical design</h4>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/linkage-cad.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/linkage-cad.png" alt="CAD assembly of the parallel linkage." loading="lazy" decoding="async" /></a>
+            <figcaption>CAD assembly of the parallel linkage.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/motor-mount-cad.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/motor-mount-cad.png" alt="Base-mounted motors, pulleys, and mounting architecture." loading="lazy" decoding="async" /></a>
+            <figcaption>Base-mounted motors, pulleys, and mounting architecture.</figcaption>
+          </figure>
+        </div>
+        <h4>Image-to-drawing process</h4>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/hello-input.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/hello-input.png" alt="Input image." loading="lazy" decoding="async" /></a>
+            <figcaption>Input image.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/hello-path.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/hello-path.png" alt="Vectorized drawing path in pixel coordinates." loading="lazy" decoding="async" /></a>
+            <figcaption>Vectorized drawing path in pixel coordinates.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/hello-waypoints.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/hello-waypoints.png" alt="Waypoints in Cartesian coordinates." loading="lazy" decoding="async" /></a>
+            <figcaption>Waypoints in Cartesian coordinates.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/hello-final.jpg" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/hello-final.jpg" alt="Final drawing on the whiteboard." loading="lazy" decoding="async" /></a>
+            <figcaption>Final drawing on the whiteboard.</figcaption>
+          </figure>
+        </div>
+        <details class="additional-media">
+          <summary>Inverse kinematics, control, and further testing</summary>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/ik-sketch.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/ik-sketch.png" alt="Two-link manipulator geometry." loading="lazy" decoding="async" /></a>
+            <figcaption>Two-link manipulator geometry.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/ik-geometry.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/ik-geometry.png" alt="Geometric inverse kinematics construction." loading="lazy" decoding="async" /></a>
+            <figcaption>Geometric inverse kinematics construction.</figcaption>
+          </figure>
+        </div>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/marker-servo-up.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/marker-servo-up.png" alt="Marker end-effector CAD, first position." loading="lazy" decoding="async" /></a>
+            <figcaption>Marker end-effector CAD, first position.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/marker-servo-down.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/marker-servo-down.png" alt="Marker end-effector CAD, second position." loading="lazy" decoding="async" /></a>
+            <figcaption>Marker end-effector CAD, second position.</figcaption>
+          </figure>
+        </div>
+        <figure class="report-figure">
+          <a href="assets/media/drawbot-report/motor-synchronization.png" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/motor-synchronization.png" alt="Simulated pulse timing for synchronizing two stepper motors with different step counts." loading="lazy" decoding="async" /></a>
+          <figcaption>Simulated pulse timing for synchronizing two stepper motors with different step counts.</figcaption>
+        </figure>
+        <div class="report-grid">
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/early-elephant-test.jpg" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/early-elephant-test.jpg" alt="Preliminary elephant drawing test." loading="lazy" decoding="async" /></a>
+            <figcaption>Preliminary elephant drawing test.</figcaption>
+          </figure>
+          <figure class="report-figure">
+            <a href="assets/media/drawbot-report/early-text-test.jpg" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/early-text-test.jpg" alt="Preliminary text drawing test." loading="lazy" decoding="async" /></a>
+            <figcaption>Preliminary text drawing test.</figcaption>
+          </figure>
+        </div>
+        <figure class="report-figure">
+          <a href="assets/media/drawbot-report/elephant-final.jpg" target="_blank" rel="noopener"><img src="assets/media/drawbot-report/elephant-final.jpg" alt="Final elephant drawing from the physical robot." loading="lazy" decoding="async" /></a>
+          <figcaption>Final elephant drawing from the physical robot.</figcaption>
+        </figure>
+        </details>
+      </article>
+
+      <!-- PROJECT 3 — Robot Mechanics MATLAB functions; explanation and code only. -->
+      <article class="project" id="robot-programming">
+        <h3>Robot Mechanics — MATLAB Functions</h3>
+        <p class="project-description">A collection of MATLAB functions developed for Robot Mechanics to model manipulator position, orientation, motion, and dynamics.</p>
+        <p>Forward kinematics uses Denavit–Hartenberg parameters and homogeneous transformation matrices to determine the end-effector pose. Inverse kinematics is approached analytically for a six-axis ABB robot by solving for wrist-center geometry and joint-angle solutions, and numerically for a general manipulator by iteratively applying the pseudoinverse of its velocity Jacobian to reduce pose error. The analytical method also considers reachable configurations and selects a solution near the previous joint position.</p>
+        <p>The velocity Jacobian maps joint velocities to end-effector linear and angular velocity, and its time derivative is used in acceleration relationships. Additional functions handle quaternion, angle-axis, and twist representations, joint and Cartesian trajectory interpolation, and recursive Newton–Euler inverse dynamics for calculating joint forces and torques.</p>
+        <div class="project-links">
+          <a class="source-link" href="assets/source/robot-programming.html">View MATLAB functions (30 files)</a>
+        </div>
+      </article>
 
       <article class="project" id="wildfire">
         <h3>Wildfire Project</h3>
@@ -145,47 +346,6 @@
         </details>
         <a class="source-link" href="assets/source/hummingbird.html">View MATLAB source</a>
       </article>
-
-      <article class="project" id="fem-fdm">
-        <h3>FEM / FDM Project</h3>
-        <p class="project-description">Numerical solutions to one- and two-dimensional diffusion problems using the finite element and finite difference methods. The project compares Crank–Nicolson and explicit time-stepping schemes against the analytical solution and evaluates error convergence with grid refinement.</p>
-        <figure class="project-media">
-          <video id="diffusion-animation" controls playsinline muted loop preload="metadata" poster="assets/media/diffusion-poster.jpg" aria-label="Original two-dimensional diffusion animation">
-            <source src="assets/media/diffusion.mp4" type="video/mp4"/>
-            <a href="assets/media/diffusion.mp4">Open diffusion animation</a>
-          </video>
-          <figcaption>Original MATLAB animation of the two-dimensional diffusion solution (slowed playback).</figcaption>
-        </figure>
-        <figure class="project-media">
-          <a href="assets/media/diffusion-convergence.png" target="_blank" rel="noopener"><img src="assets/media/diffusion-convergence.png" alt="Log-log error convergence for the three one-dimensional methods and two-dimensional FEM" loading="lazy"/></a>
-          <figcaption>L₂ error under refinement, reproduced from the supplied FEM and FDM formulations.</figcaption>
-        </figure>
-        <a class="source-link" href="assets/source/fem-fdm.html">View MATLAB source</a>
-      </article>
-
-      <article class="project" id="whiteboard">
-        <h3>Drawing Robot Project</h3>
-        <p class="project-description">A whiteboard drawing robot using a two-link, closed-loop mechanism. The Python software converts images into drawing paths, calculates joint and motor positions, and plans motion for Raspberry Pi control.</p>
-        <figure class="project-media">
-          <a href="assets/media/drawing-robot-kinematics.png" target="_blank" rel="noopener"><img src="assets/media/drawing-robot-kinematics.png" alt="Drawing robot board and closed-loop mechanism calculated at its configured home pose" loading="lazy"/></a>
-          <figcaption>Home-pose linkage geometry calculated from the earlier supplied Python project.</figcaption>
-        </figure>
-        <a class="source-link" href="assets/source/drawing-robot.html">View Python source</a>
-      </article>
-
-      <article class="project" id="robot-programming">
-        <h3>Robot Programming Project</h3>
-        <p class="project-description">A collection of MATLAB routines for robotic manipulation, including rigid-body transformations, forward and inverse kinematics, Jacobians, trajectory interpolation, and recursive Newton–Euler inverse dynamics.</p>
-        <figure class="project-media">
-          <a href="assets/media/robot-path-comparison.png" target="_blank" rel="noopener"><img src="assets/media/robot-path-comparison.png" alt="End-effector trajectory comparison in joint space, angle-axis, quaternion and twist representations" loading="lazy"/></a>
-          <figcaption>Cartesian paths computed from the prescribed poses and interpolation methods in RoboMechHW6.m.</figcaption>
-        </figure>
-        <figure class="project-media">
-          <a href="assets/media/robot-joint-trajectories.png" target="_blank" rel="noopener"><img src="assets/media/robot-joint-trajectories.png" alt="Six joint coordinates over time for four interpolation methods" loading="lazy"/></a>
-          <figcaption>Corresponding joint-coordinate trajectories, reproduced from the same script.</figcaption>
-        </figure>
-        <a class="source-link" href="assets/source/robot-programming.html">View MATLAB source</a>
-      </article>
     </section>
 
     <!-- Atlas is an undergraduate senior-design project, separate from the graduate work. -->
@@ -218,13 +378,134 @@
     </footer>
 
   </main>
+  <!-- LOCAL CONTENT EDITOR
+       All page text is still ordinary HTML above. This script makes those same
+       text elements available in one browser form; it never stores or publishes
+       changes online. The export contains the edited HTML and preserves the editor.
+  -->
   <script>
-    const diffusion = document.getElementById('diffusion-animation');
-    if (diffusion) {
-      const slowDiffusion = () => { diffusion.defaultPlaybackRate = 0.30; diffusion.playbackRate = 0.30; };
-      diffusion.addEventListener('loadedmetadata', slowDiffusion);
-      if (diffusion.readyState >= 1) slowDiffusion();
-    }
+    (() => {
+      const local = location.protocol === "file:";
+      const requested = new URLSearchParams(location.search).get("edit") === "1";
+      if (!local && !requested) return;
+
+      // All text-only elements are editable, including links, captions and headings.
+      // Keep the text in the HTML itself as the single source of truth.
+      const selectors = "h1,h2,h3,h4,p,li,strong,span,figcaption,summary,a";
+      const elements = Array.from(document.querySelectorAll("header " + selectors.split(",").join(", header ") + ", main " + selectors.split(",").join(", main ")))
+        .filter(el => el.closest("header,main") && !el.children.length && el.textContent.trim() && !el.closest("video"));
+
+      const make = (tag, attrs = {}, text = "") => {
+        const el = document.createElement(tag);
+        for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+        if (text) el.textContent = text;
+        return el;
+      };
+
+      const toggle = make("button", {id:"local-edit-toggle", type:"button", class:"editor-toggle"}, "Edit content");
+      document.body.appendChild(toggle);
+      const dialog = make("dialog", {id:"portfolio-content-editor", class:"content-editor", "aria-labelledby":"editor-title"});
+      const form = make("form", {id:"portfolio-editor-form"});
+      const heading = make("div", {class:"editor-heading"});
+      heading.append(make("h2", {id:"editor-title"}, "Portfolio content editor"));
+      const close = make("button", {type:"button", class:"editor-secondary", "aria-label":"Close editor"}, "Close");
+      heading.append(close);
+      form.append(heading);
+      form.append(make("p", {class:"editor-instructions"}, "Edit any wording below. Preview your changes, then download the updated index.html. Replace your existing index.html with that file; all media and code links are preserved."));
+      const fields = make("div", {class:"editor-fields"});
+      form.append(fields);
+
+      const groups = new Map();
+      const sectionName = el => {
+        const article = el.closest("article");
+        if (article) return article.querySelector("h3")?.textContent.trim() || article.id;
+        const section = el.closest("section");
+        if (section) return section.id === "home" ? "Home" : (section.querySelector("h2")?.textContent.trim() || "Portfolio");
+        if (el.closest("header")) return "Navigation";
+        if (el.closest("footer")) return "Footer";
+        return "Other text";
+      };
+
+      const bindings = [];
+      let index = 0;
+      for (const el of elements) {
+        const name = sectionName(el);
+        let group = groups.get(name);
+        if (!group) {
+          group = make("details", {class:"editor-group"});
+          group.append(make("summary", {}, name));
+          const body = make("div", {class:"editor-group-body"});
+          group.append(body);
+          group.body = body;
+          groups.set(name, group);
+          fields.append(group);
+        }
+        const tag = el.tagName.toLowerCase();
+        const current = el.textContent.trim().replace(/\s+/g," ");
+        let label = tag === "figcaption" ? "Figure caption"
+          : /^h[1-4]$/.test(tag) ? "Heading"
+          : tag === "a" ? "Link label"
+          : tag === "summary" ? "Expandable section title"
+          : el.classList.contains("project-description") ? "Project description"
+          : el.classList.contains("intro") ? "Introduction"
+          : "Text";
+        if (tag === "figcaption") {
+          const src = el.closest("figure")?.querySelector("img")?.getAttribute("alt");
+          if (src) label += " — " + src;
+        }
+        const id = "edit-field-" + index++;
+        const wrap = make("div", {class:"editor-field"});
+        wrap.append(make("label", {for:id}, label));
+        const multi = tag === "p" || current.length > 100;
+        const input = multi
+          ? make("textarea", {id, rows: current.length > 220 ? "5" : "3"})
+          : make("input", {id, type:"text"});
+        input.value = current;
+        wrap.append(input);
+        group.body.append(wrap);
+        bindings.push({el,input});
+      }
+      // One form, with projects independently expandable to keep editing manageable.
+      for (const name of ["Home", "FEM / FDM — Lithium Diffusion", "Drawing Robot — Robot Mechanics", "Robot Mechanics — MATLAB Functions"]) {
+        if (groups.has(name)) groups.get(name).open = true;
+      }
+
+      const actions = make("div", {class:"editor-actions"});
+      const preview = make("button", {type:"button", class:"editor-secondary"}, "Preview changes");
+      const download = make("button", {type:"submit", class:"editor-primary"}, "Download index.html");
+      actions.append(preview, download);
+      form.append(actions);
+      dialog.append(form);
+      document.body.append(dialog);
+
+      const apply = () => {
+        for (const {el,input} of bindings) {
+          // Use textContent, not innerHTML: text cannot accidentally break the page.
+          el.textContent = input.value.trim();
+        }
+        const h1 = document.querySelector("main h1");
+        if (h1) document.title = h1.textContent + " | Engineering Portfolio";
+      };
+      toggle.addEventListener("click", () => dialog.showModal());
+      close.addEventListener("click", () => dialog.close());
+      preview.addEventListener("click", () => { apply(); dialog.close(); });
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        apply();
+        // Clone the entire document, excluding only editor UI created at runtime.
+        const copy = document.documentElement.cloneNode(true);
+        copy.querySelector("#portfolio-content-editor")?.remove();
+        copy.querySelector("#local-edit-toggle")?.remove();
+        // Preserve the original collapsed state of result galleries on reload.
+        copy.querySelectorAll("main details[open]").forEach(el => el.removeAttribute("open"));
+        const markup = "<!DOCTYPE html>\n" + copy.outerHTML;
+        const url = URL.createObjectURL(new Blob([markup], {type:"text/html;charset=utf-8"}));
+        const a = make("a",{href:url,download:"index.html"});
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      });
+      if (requested) dialog.showModal();
+    })();
   </script>
 </body>
 </html>

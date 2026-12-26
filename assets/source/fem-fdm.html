@@ -16,7 +16,7 @@
   <main class="page code-page">
     <section class="main-section">
       <h1>FEM / FDM — MATLAB source</h1>
-      <p class="source-note">15 source files · open a filename to view and download it.</p>
+      <p class="source-note">16 source files · open a filename to view and download it.</p>
       
       <div class="source-list">
         <details class="source-file" id="file-0"><summary>diffusion_particle.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="diffusion_particle.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Main Script Part 1 A
@@ -152,7 +152,8 @@ k = h;
 CRtable = [NaN; CR(1:4)]; % Starts at j=1
 
 ErrorTable = array2table([(0:4)&#x27;, h, k, e, CRtable],...
-        &#x27;VariableNames&#x27;, {&#x27;j&#x27;,&#x27;h&#x27;,&#x27;k&#x27;,&#x27;L2Error&#x27;,&#x27;CR&#x27;})</code></pre></details><details class="source-file" id="file-1"><summary>diffusion_1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="diffusion_1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Main Script Part 1 A
+        &#x27;VariableNames&#x27;, {&#x27;j&#x27;,&#x27;h&#x27;,&#x27;k&#x27;,&#x27;L2Error&#x27;,&#x27;CR&#x27;})</code></pre></details>
+        <details class="source-file" id="file-1"><summary>diffusion_1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="diffusion_1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Main Script Part 1 A
 %diffusion_1D.m
 % (i)  The CN-FEM solution vs exact solution at t = 0, .1, and .5 on same plot
 % (ii) The L2 norm error
@@ -176,7 +177,7 @@ BC = [0 0]; %Boundary Conditions
 
 [e, u_ex] = u_exact(u, x, y, t, D, c, case_, j);
 
-e
+
 
 
 %% Plotting
@@ -220,7 +221,8 @@ ylabel(&#x27;t&#x27;)
 zlabel(&#x27;u(x,t)&#x27;)
 title(&#x27;1D Diffusion - Crank-Nicolson FEM&#x27;)
 legend(&#x27;FEM&#x27;, &#x27;Exact&#x27;)
-</code></pre></details><details class="source-file" id="file-2"><summary>FDM_1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="FDM_1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>2%FDM_1D, compares all 1D methods for varying refinement.
+</code></pre></details>
+        <details class="source-file" id="file-2"><summary>FDM_1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="FDM_1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%FDM_1D, compares all 1D methods for varying refinement.
 clear; close all; clc;
 %Constants
 D = .1;
@@ -387,7 +389,8 @@ title(&#x27;Crank-Nicolson - r = &#x27;, r)
 figure
 surf(x, t, u_exp&#x27;)
 xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
-title(&#x27;Explicit Method - r = &#x27;, r)</code></pre></details><details class="source-file" id="file-3"><summary>CN_FEM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CN_FEM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [u, x, y, t] = CN_FEM(BCx, dx, dy, dt, D, c)
+title(&#x27;Explicit Method - r = &#x27;, r)</code></pre></details>
+        <details class="source-file" id="file-3"><summary>CN_FEM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CN_FEM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [u, x, y, t] = CN_FEM(BCx, dx, dy, dt, D, c)
 
 %Setup and Constants
 
@@ -454,7 +457,8 @@ else % 2D case
 end
 
 
-end</code></pre></details><details class="source-file" id="file-4"><summary>CN_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CN_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = CN_FDM(u, r, N, M)
+end</code></pre></details>
+        <details class="source-file" id="file-4"><summary>CN_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CN_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = CN_FDM(u, r, N, M)
 % Crank-Nicolson FDM:
 % -r/2 u(i-1,j+1) + (1+r) u(i,j+1) - r/2 u(i+1,j+1) = r/2 u(i-1,j) + (1-r) u(i,j) + r/2 u(i+1,j)
 % Moves forward in time
@@ -469,7 +473,8 @@ for j = 1:M
     rhs(end) = rhs(end) + r/2*(u(N+1,j) + u(N+1,j+1));
     u(i,j+1) = CM_P \ rhs;
 end
-end</code></pre></details><details class="source-file" id="file-5"><summary>Exp_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Exp_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = Exp_FDM(u, r, N, M)
+end</code></pre></details>
+        <details class="source-file" id="file-5"><summary>Exp_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Exp_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = Exp_FDM(u, r, N, M)
 % Explicit FDM: forward difference in time, central difference in space
 % u : (N+1) x (M+1) array
 % r : D*k/h^2
@@ -478,7 +483,8 @@ i = 2:N;
 for j = 1:M
     u(i,j+1) = r*u(i+1,j) + (1 - 2*r)*u(i,j) + r*u(i-1,j);
 end
-end</code></pre></details><details class="source-file" id="file-6"><summary>AB1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="AB1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Finds 
+end</code></pre></details>
+        <details class="source-file" id="file-6"><summary>AB1D.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="AB1D.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Finds Mass and Stiffness matrices in 1D case for the diffusion problem
 
 function [A, B] = AB1D(h) %Makes A and B Matrix from step size h
 
@@ -486,7 +492,7 @@ function [A, B] = AB1D(h) %Makes A and B Matrix from step size h
 N = round(1/h) + 1; % Number of nodes
 e = ones(N,1);
 
-% Initialize sparse tridiagonal matrices for the 1D finite-element system
+% Create sparse matrices for the 1D finite-element system
 
 A = (1/h) * spdiags([-e 2*e -e], -1:1, N, N);
 B = (h/6) * spdiags([e 4*e e], -1:1, N, N);
@@ -495,7 +501,8 @@ B(1,1) = 2*h/6; B(N,N) = 2*h/6; % B matrix
 A(1,1) = (1/h); A(N,N) = 1/h; % A matrix
 
 
-end</code></pre></details><details class="source-file" id="file-7"><summary>ABgeneral.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="ABgeneral.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [A, B] = ABgeneral(dx, dy)
+end</code></pre></details>
+        <details class="source-file" id="file-7"><summary>ABgeneral.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="ABgeneral.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [A, B] = ABgeneral(dx, dy)
 
 [Ax, Bx] = AB1D(dx);
 [Ay, By] = AB1D(dy);
@@ -503,7 +510,8 @@ end</code></pre></details><details class="source-file" id="file-7"><summary>ABge
 A = kron(By, Ax) + kron(Ay, Bx); % Kronecker Product
 B = kron(By, Bx);
 
-end</code></pre></details><details class="source-file" id="file-8"><summary>ClassExampleFiniteDIff.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="ClassExampleFiniteDIff.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Advanced engineering analysis classs example
+end</code></pre></details>
+        <details class="source-file" id="file-8"><summary>ClassExampleFiniteDIff.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="ClassExampleFiniteDIff.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Advanced engineering analysis classs example
 %Good project reference
 %Essentially Part 2 of project.
 clc
@@ -530,7 +538,8 @@ close all; clc;
 u_CN = CrankNicolson(u,r,N,M);
 surf(x,t,u_CN&#x27;)
 
-%</code></pre></details><details class="source-file" id="file-9"><summary>CrankNicolson.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CrankNicolson.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = CrankNicolson(u,r,N,M)
+%</code></pre></details>
+        <details class="source-file" id="file-9"><summary>CrankNicolson.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="CrankNicolson.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = CrankNicolson(u,r,N,M)
 
 
 CM_P = spdiags([-r 2*(1+r) -r], -1:1, N-1,N-1);
@@ -541,7 +550,68 @@ for j = 1:M
     rhs = CM * u(i,j);
     u(i,j+1) = CM_P\rhs;
 end
-end</code></pre></details><details class="source-file" id="file-10"><summary>error_L2.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="error_L2.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [e, u_exact]= error_L2(u, x, y, t, D, c, case_, j)
+end</code></pre></details>
+        <details class="source-file" id="file-10"><summary>DescriptionFile.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="DescriptionFile.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Advanced Engineering Analysis
+%Numerical Project
+%William Pado
+%Ben Napier
+
+%General formatting file to understand coding deliverables
+%Description: 
+%Part 1 (Finite elements in space)
+    %Step A (1D FEM)
+           % 1. Define and discretize the crank-Nicolson linear spline Galerkin
+                 %finite element method (CN-FEM) for the 1-D  problem. Use
+                 %equally spaced gri points with 0&lt;x&lt;z for n =1-N.  Create a
+                 %function Grid.m for discretization, and call it in main script.
+            % 2. Useing test function v, derive the weak-form of the 1-D
+                % problem.
+            % 3. Define the shape functions phi for the x-direction.
+                % Property of 1 at corresponding node and zero at all others.
+            %4. Substitute the appromimate gallerkin solution into the weak form
+                %Define mass matrix Bm and stiffness matrix As.
+            %5. Before coding, check by hand that the finite element method
+            %work. Take c = 1 and only 2 elemnts h=1/2
+            %6. Use crank Nicolson scheme for time discretization.
+                %Creat a function AB1D. Use the result of the previous
+
+    %Step B (2D FEM)
+%PArt 2 (Finite differences in space)
+    %
+
+%Part 1 step A
+    %Functions
+    %1. Grid.m (makes discretization in time and x)
+    %2. AB1D.m (Finds A and B mass and stiffness matrices Uses the results of prior calculations and sparse MATLAB
+        %(spdiags) to assemble Bm and As (Mass and stiffness matrix)
+    %3. CN_FEM.m (Solves for u(x,t) at all grid spots from A, B, initial
+        %condition, and boundary conditions
+    %4. u_exact.m (calculates exact solution
+    %5. diffusion_1D.m (program that computs and displays the CN-FEM
+        %solution and the exact solution vs x at t = 0, .1, .5 on the same plot
+        % It should also show the L2-normerror, or error over whole thing
+        % normalized. Use CWID for mode number c from CWID
+      
+%Part 1 step B
+    %Functions
+    %1. Grid.m (reuse, make general that can take 3 d, but if 3rd empty then 1d problem))
+    %2. ABgeneral.m (call AB1D from step A for each direction to get Bmx,
+        %Bmy, Asx, Asy. Use kronecker function Kron
+    %4. diffusion_particle.m (Function that calls ABgeneral.m and CN_FEM.m
+        %to plot the surface plot of the CN-FEM solution at t = 0, 1, 10 using
+        %surf. An animation or movie showing the decay of the concentration.
+        %the L2 norm error.
+
+ 
+%Part 2 Finite Differences in space (1D)
+    %Functions
+    %1. Exp_FDM.m (Explicit finite difference method using forward
+        %difference in time and central difference in space.
+    %2. FDM_1D.m (compare the explicit FDM, CN FDM, and 1-D crank Nicolson
+        %FEM
+
+</code></pre></details>
+        <details class="source-file" id="file-11"><summary>error_L2.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="error_L2.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [e, u_exact]= error_L2(u, x, y, t, D, c, case_, j)
 
 dx = x(2) - x(1);
 
@@ -562,13 +632,15 @@ elseif case_ ==2   % 2D FEM
 
 end
 end
-</code></pre></details><details class="source-file" id="file-11"><summary>explicitEuler.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="explicitEuler.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = explicitEuler(u,r,N,M)
+</code></pre></details>
+        <details class="source-file" id="file-12"><summary>explicitEuler.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="explicitEuler.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function u = explicitEuler(u,r,N,M)
 i = 2:N;
 for j = 1:M
     u(i,j+1) = r*u(i+1,j) + (1-2*r)*u(i,j) + r*u(i-1,j);
 end
 
-end</code></pre></details><details class="source-file" id="file-12"><summary>Grid.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Grid.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>
+end</code></pre></details>
+        <details class="source-file" id="file-13"><summary>Grid.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Grid.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>
 %Input step size (h) and upper limit T
 function [i] = Grid(h,T) 
 
@@ -579,7 +651,7 @@ end
 % Make a meshgrid figure
 
 
-% %%
+%% Used for symbolic integral verification
 % clear
 % clc
 % syms x xi xi1 h
@@ -589,6 +661,7 @@ end
 % phi1 = (x - xi) / (xi1 - xi);
 % B = full(spdiags([intphinext, intphisquared, intphinext], 5, 5))
 
+%Used for plotting the grid function
 % x = Grid(.1,1);
 % y = Grid(.1,1);
 % [X, Y] =  meshgrid(x, y);
@@ -598,7 +671,9 @@ end
 % pcolor off
 % xlabel(&#x27;x&#x27;);
 % ylabel(&#x27;y&#x27;);
-% axis equal tight;</code></pre></details><details class="source-file" id="file-13"><summary>Testing_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Testing_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>clc; clear; close all
+% axis equal tight;</code></pre></details>
+        <details class="source-file" id="file-14"><summary>Testing_FDM.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="Testing_FDM.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>% This script was used for general testing of FDM code
+clc; clear; close all
 
 L = 1;  T = 0.5;  D = 0.1;  c = 2;
 h = 1/50;  k = 0.0001; % Change k
@@ -628,7 +703,8 @@ figure
 surf(x, t, u_exp&#x27;)
 shading flat
 xlabel(&#x27;x&#x27;); ylabel(&#x27;t&#x27;); zlabel(&#x27;u&#x27;)
-</code></pre></details><details class="source-file" id="file-14"><summary>u_exact.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="u_exact.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [e, u_ex]= u_exact(u, x, y, t, D, c, case_, j)
+</code></pre></details>
+        <details class="source-file" id="file-15"><summary>u_exact.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="u_exact.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>function [e, u_ex]= u_exact(u, x, y, t, D, c, case_, j)
 
 dx = x(2) - x(1);
 

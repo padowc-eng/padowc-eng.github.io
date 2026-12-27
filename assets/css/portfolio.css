@@ -109,7 +109,8 @@ h4 { font-size: 1rem; line-height: 1.4; margin: 25px 0 8px; }
   font-size: 1.15rem;
   margin: 0;
 }
-.intro { max-width: 82ch; margin-bottom: 29px; }
+.intro { max-width: 82ch; margin-bottom: 14px; }
+.intro + .intro { margin-bottom: 29px; }
 .resume-details {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -210,6 +211,8 @@ figcaption {
 
 /* Graduate project presentations and independently readable source files. */
 .project-description { max-width: 88ch; margin: 10px 0 16px; }
+.graduate-intro { max-width: 88ch; margin: 0 0 25px; }
+.diffusion-equation { font-family: Cambria, Georgia, serif; font-size: 1.22rem; color: var(--heading); padding: 2px 0 2px 20px; margin: 10px 0 14px; }
 .project-media { max-width: 900px; margin: 18px 0 22px; }
 .project-media video, .project-media img {
   width: 100%;
@@ -228,7 +231,6 @@ figcaption {
 .additional-media[open] summary { margin-bottom: 15px; }
 .code-page { max-width: 1200px; }
 .code-page h1 { font-size: clamp(1.6rem,4vw,2.35rem); margin-bottom: 14px; }
-.source-note { font-size: .95rem; max-width: 90ch; color: var(--text); margin-bottom: 20px; }
 .source-list { border-top: 1px solid var(--line); }
 .source-file { border-bottom: 1px solid var(--line); }
 .source-file summary { font: 15px/1.5 Consolas, "Cascadia Code", monospace; padding: 14px 10px; color: var(--link); cursor: pointer; overflow-wrap: anywhere; }
@@ -253,7 +255,6 @@ figcaption {
 @media(max-width:700px){ .project-media { margin: 14px 0 20px; } .project-media img, .project-media video { max-height: none; } }
 
 /* Original report figures: large, readable images; no cropping of the technical plots. */
-.project-credit { font-size: .88rem; color: var(--muted); margin: 9px 0 14px; }
 .project-links { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 18px; }
 .report-figure { max-width: 900px; margin: 18px 0 22px; min-width: 0; }
 .report-figure img {

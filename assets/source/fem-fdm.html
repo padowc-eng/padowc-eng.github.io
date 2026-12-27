@@ -16,7 +16,6 @@
   <main class="page code-page">
     <section class="main-section">
       <h1>FEM / FDM — MATLAB source</h1>
-      <p class="source-note">16 source files · open a filename to view and download it.</p>
       
       <div class="source-list">
         <details class="source-file" id="file-0"><summary>diffusion_particle.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="diffusion_particle.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Main Script Part 1 A
@@ -31,7 +30,7 @@ Nx = 101; %Number of spacial x Nodes
 Nt = 51; % Number of temporal nodes
 Ny = 101;
 D = .1;
-c = 2; %1 for now, need ben napiers last cwid digit Bens is 1 so 2
+c = 2; %Mode number
 dx = 1/(Nx-1);
 dt = .5/(Nt-1);
 dy = 1/(Ny-1);
@@ -165,7 +164,7 @@ case_ =1;
 Nx = 101; %Number of spacial Nodes
 Nt = 101; % Number of temporal nodes
 D = .1;
-c = 2; %ben napiers last cwid digit Bens is 1 so 2
+c = 2; %Mode number
 dx = 1/(Nx-1);
 dt = 1/(Nt-1);
 dy =[];
@@ -554,7 +553,7 @@ end</code></pre></details>
         <details class="source-file" id="file-10"><summary>DescriptionFile.m</summary><div class="source-tools"><button type="button" class="source-copy">Copy code</button><button type="button" class="source-download" data-name="DescriptionFile.m">Download file</button><span class="copy-status" aria-live="polite"></span></div><pre><code>%Advanced Engineering Analysis
 %Numerical Project
 %William Pado
-%Ben Napier
+%Team project
 
 %General formatting file to understand coding deliverables
 %Description: 

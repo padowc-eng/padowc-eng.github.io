@@ -41,12 +41,9 @@
         </div>
       </div>
 
-      <p class="intro">
-        Mechanical engineer with project and work experience in reliability engineering,
-        mechanical design, CAD, manufacturing support, and technical analysis. I am currently
-        working towards an M.S. in Mechanical Engineering to further develop my skills in
-        modeling, mathematical analysis, and design.
-      </p>
+      <p class="intro">Mechanical engineer with professional experience in reliability engineering, CAD, manufacturing support, and technical analysis.</p>
+
+      <p class="intro">I am currently working towards an M.S. in Mechanical Engineering, focusing on numerical methods, analysis, applied mathematics, and automation/robotics.</p>
 
       <div class="resume-details">
         <div>
@@ -77,12 +74,12 @@
     <!-- PROFESSIONAL EXPERIENCE -->
     <section id="experience" class="main-section">
       <h2>Professional Experience</h2>
-      <h3>Reliability Engineer</h3>
-      <p class="organization">Golden Aluminum</p>
+      <h3>Reliability Engineer at Golden Aluminum</h3>
+      <p class="organization">Jan 2026 – Jul 2026</p>
 
       <div class="experience-work">
-        <h4>Lean Six Sigma Green Belt Project</h4>
-        <p>Developed a mill monitoring dashboard as part of my Green Belt project.</p>
+        <h4>Mill Monitoring Project</h4>
+        <p>Developed a Python-based mill monitoring system that interfaced with the existing MaintainX work order software. The system tracked uptime and downtime in different areas and listed high-priority work orders. This project earned me my Lean Six Sigma Green Belt.</p>
         <figure class="dashboard">
           <a href="assets/images/mill-display.png" target="_blank" rel="noopener">
             <img src="assets/images/mill-display.png" alt="Mill monitoring dashboard" width="1905" height="1024" loading="lazy" />
@@ -91,6 +88,7 @@
         </figure>
 
         <h4>Mechanical Design</h4>
+        <p>Below are a variety of mechanical design projects that I completed at Golden Aluminum. These were often on-demand parts that were handed off to the fabrication shop employees for quick turnaround.</p>
         <!-- Links to the previously supplied drawings (PDFs). -->
         <ul class="drawing-list">
           <li><a href="assets/docs/tank-sensor-drawing.pdf">Water Tank Sensor Mounting</a><span>Mounting for a water-cooling tank level sensor.</span></li>
@@ -105,6 +103,7 @@
     <!-- GRADUATE PROJECTS — ordered by priority. -->
     <section id="projects" class="main-section">
       <h2>Graduate Projects</h2>
+      <p class="graduate-intro">Below are several graduate projects that were challenging and that I believe show skills in a variety of subjects.</p>
       <nav class="project-index" aria-label="Project shortcuts">
         <a href="#fem-fdm">FEM / FDM</a>
         <a href="#whiteboard">Drawing Robot</a>
@@ -116,10 +115,11 @@
       <!-- PROJECT 1 — Edit the title, paragraph, and figure captions directly here or in the local content editor. -->
       <article class="project" id="fem-fdm">
         <h3>FEM / FDM — Lithium Diffusion</h3>
-        <p class="project-description">Numerical modeling of lithium diffusion in an electrode particle using one- and two-dimensional finite element methods and finite difference methods in MATLAB. The project compares Crank–Nicolson and explicit time discretization, verifies solutions against analytical results, and examines convergence and numerical stability.</p>
-        <p class="project-credit">MEGN 502 — Advanced Engineering Analysis · Team project with Ben Napier</p>
+        <p class="project-description">This project modeled lithium diffusion over time in an electrode particle, assuming constant diffusivity. The diffusion equation used was:</p>
+        <p class="diffusion-equation">∂u/∂t = D∇²u</p>
+        <p class="project-description">Here, u is the lithium concentration and D is the diffusion coefficient. The behavior of the system was analyzed in one and two spatial dimensions using finite difference (FDM) and finite element (FEM) methods, with Crank–Nicolson and explicit time-stepping. The numerical solutions were compared with analytical solutions to evaluate convergence and stability.</p>
         <div class="project-links">
-          <a class="source-link" href="assets/source/fem-fdm.html">View MATLAB source (16 files)</a>
+          <a class="source-link" href="assets/source/fem-fdm.html">View MATLAB source</a>
         </div>
         <figure class="project-media">
           <video id="diffusion-animation" controls playsinline muted loop preload="metadata" poster="assets/media/diffusion-poster.png" aria-label="Original two-dimensional diffusion animation">
@@ -213,8 +213,8 @@
       <!-- PROJECT 2 — Actual design, prototype, and drawing results from the final report. -->
       <article class="project" id="whiteboard">
         <h3>Drawing Robot — Robot Mechanics</h3>
-        <p class="project-description">A three-degree-of-freedom whiteboard drawing robot with two static stepper motors driving a parallel linkage and a servo-operated marker. Images are vectorized into paths, converted to Cartesian waypoints, and executed through inverse kinematics and synchronized stepper motor control on a Raspberry Pi.</p>
-        <p class="project-credit">MEGN 544 — Robot Mechanics · Team project with Robert Mabbs, Rygar Schyberg, and Logan Stewart</p>
+        <p class="project-description">This project involved creating a 3-DOF robot capable of drawing on a whiteboard. Two degrees of freedom were used for spatial manipulation, and the third was used to engage the marker with the board.</p>
+        <p class="project-description">A Raspberry Pi 4 was used for execution, and a Python app was used to create a vectorized B-spline trajectory from an uploaded image.</p>
         <div class="project-links">
           <a class="source-link" href="https://github.com/RobotMabbs/ROBO-544-DrawBot" target="_blank" rel="noopener noreferrer">View final project source on GitHub</a>
         </div>
@@ -298,17 +298,16 @@
       <!-- PROJECT 3 — Robot Mechanics MATLAB functions; explanation and code only. -->
       <article class="project" id="robot-programming">
         <h3>Robot Mechanics — MATLAB Functions</h3>
-        <p class="project-description">A collection of MATLAB functions developed for Robot Mechanics to model manipulator position, orientation, motion, and dynamics.</p>
-        <p>Forward kinematics uses Denavit–Hartenberg parameters and homogeneous transformation matrices to determine the end-effector pose. Inverse kinematics is approached analytically for a six-axis ABB robot by solving for wrist-center geometry and joint-angle solutions, and numerically for a general manipulator by iteratively applying the pseudoinverse of its velocity Jacobian to reduce pose error. The analytical method also considers reachable configurations and selects a solution near the previous joint position.</p>
-        <p>The velocity Jacobian maps joint velocities to end-effector linear and angular velocity, and its time derivative is used in acceleration relationships. Additional functions handle quaternion, angle-axis, and twist representations, joint and Cartesian trajectory interpolation, and recursive Newton–Euler inverse dynamics for calculating joint forces and torques.</p>
+        <p class="project-description">A collection of MATLAB functions developed for Robot Mechanics to model the manipulator's position, orientation, motion, and dynamics.</p>
+        <p>For more information on the specific functions, view them below.</p>
         <div class="project-links">
-          <a class="source-link" href="assets/source/robot-programming.html">View MATLAB functions (30 files)</a>
+          <a class="source-link" href="assets/source/robot-programming.html">View MATLAB functions</a>
         </div>
       </article>
 
       <article class="project" id="wildfire">
         <h3>Wildfire Project</h3>
-        <p class="project-description">A MATLAB simulation of wildfire propagation using a two-dimensional finite difference energy balance. The model accounts for combustion, heat transfer between nodes, convection, radiation, fuel consumption, and moisture evaporation.</p>
+        <p class="project-description">A MATLAB simulation that uses the finite difference method in time to view the overall behavior of a simulated wildfire. The model accounts for combustion, heat transfer between nodes, convection, radiation, fuel consumption, and moisture evaporation.</p>
         <figure class="project-media">
           <video controls playsinline muted loop preload="metadata" poster="assets/media/wildfire-poster.jpg" aria-label="Wildfire propagation animation">
             <source src="assets/media/wildfire.mp4" type="video/mp4"/>
@@ -321,17 +320,13 @@
 
       <article class="project" id="hummingbird">
         <h3>Hummingbird Project</h3>
-        <p class="project-description">A numerical model of hummingbird flight that determines wingbeat parameters for a specified translational and yaw acceleration. Aerodynamic forces and moments are integrated over the flapping wings to simulate the resulting body motion.</p>
+        <p class="project-description">This project models a simplified hummingbird in MATLAB and uses a numerical solver to find the optimized input angles needed to achieve a specified generalized acceleration.</p>
         <figure class="project-media">
           <video controls playsinline muted loop preload="metadata" poster="assets/media/hummingbird-poster.jpg" aria-label="Hummingbird combined motion simulation">
             <source src="assets/media/hummingbird.mp4" type="video/mp4"/>
             <a href="assets/media/hummingbird.mp4">Open hummingbird animation</a>
           </video>
           <figcaption>Combined translation and rotation, reproduced from HummingBirdCode.m in slow motion.</figcaption>
-        </figure>
-        <figure class="project-media">
-          <a href="assets/media/hummingbird-phase-space.png" target="_blank" rel="noopener"><img src="assets/media/hummingbird-phase-space.png" alt="Phase-space plots for upward motion, left motion, rotation and combined motion" loading="lazy"/></a>
-          <figcaption>Phase-space trajectories calculated from all four enabled motion cases.</figcaption>
         </figure>
         <details class="additional-media">
           <summary>Original wing-angle plots</summary>
@@ -353,7 +348,7 @@
       <h2>Undergraduate Project</h2>
       <article class="project" id="atlas">
         <h3>Atlas Exoskeleton</h3>
-        <p>Passive knee-assist exoskeleton.</p>
+        <p>Passive knee-assist exoskeleton. Designed to accelerate knee-injury recovery and assist with outdoor activity for the aged or injured.</p>
         <div class="image-pair">
           <figure>
             <a href="assets/images/atlas-solidworks-assembly.png" target="_blank" rel="noopener">
